@@ -5,6 +5,7 @@ import { SITE } from "@/lib/site";
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
     { url: SITE.url, changeFrequency: "weekly", priority: 1 },
+    { url: `${SITE.url}/editor`, changeFrequency: "monthly", priority: 0.9 },
     ...ITEMS.map((i) => ({
       url: `${SITE.url}/c/${i.name}`,
       changeFrequency: "monthly" as const,

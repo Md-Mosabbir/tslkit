@@ -63,6 +63,15 @@ Each component has a page with:
   on the model, and copy it as TSL code or graph JSON,
 - the install command and credits.
 
+### Shader editor
+
+[`/editor`](https://tslkit.vercel.app/editor) is the shader editor on a page of its own: 50 node types (inputs, maths,
+vectors, noise and patterns, colour), a live preview on a shape or any tslkit component, and the generated TSL beside
+it. Start from an example (lava, hologram, cells, toon bands, blueprint grid) or a blank graph. Your graph is kept in
+the browser; **Share** copies a link that carries the whole graph, and **Save**/**Open** use JSON files. **Export
+component** writes a tslkit file (`registry/materials/<name>.ts`, one function that returns the material) and the
+`push` command that offers it to the library.
+
 The panels form a workspace: drag a tab into another panel or onto a panel's edge to split it, drag the dividers to
 resize, and maximise any panel. The layout is saved in your browser.
 

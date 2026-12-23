@@ -6,7 +6,8 @@
  * entry here, and add a preview in src/lib/previews.ts.
  */
 
-export type Category = "lib" | "scenes" | "nature" | "fx" | "props" | "characters" | "items" | "landmarks" | "vehicles";
+export type Category =
+  "lib" | "scenes" | "nature" | "fx" | "props" | "characters" | "items" | "landmarks" | "vehicles" | "materials";
 
 export interface Item {
   /** Unique, kebab-case. Also the URL slug and the shadcn registry name. */
@@ -39,6 +40,7 @@ export const CATEGORIES: { id: Category; title: string }[] = [
   { id: "items", title: "Items" },
   { id: "landmarks", title: "Landmarks" },
   { id: "vehicles", title: "Vehicles" },
+  { id: "materials", title: "Materials" },
   { id: "lib", title: "Library" },
 ];
 
@@ -607,6 +609,45 @@ const meadow = makeMeadow({ sign: ["my island", "est. 2026"] });
 scene.add(meadow.group);
 onFrame((t, dt) => meadow.update(dt));`,
     credit: BRUNO("the grass, trees, water and fireflies") + " Layout original to tslkit.",
+  },
+  {
+    name: "lava",
+    title: "Lava",
+    category: "materials",
+    description: "Slow-moving fractal noise through a dark-red to yellow ramp; the hottest parts glow.",
+    files: ["materials/lava.ts"],
+    exports: ["lavaMaterial"],
+    usage: `import { Mesh, TorusKnotGeometry } from "three/webgpu";
+import { lavaMaterial } from "@/tslkit/materials/lava";
+
+scene.add(new Mesh(new TorusKnotGeometry(0.6, 0.22, 200, 32), lavaMaterial()));`,
+    credit: "tslkit (MIT). Made in the tslkit shader editor; open it there from the Examples menu.",
+  },
+  {
+    name: "hologram",
+    title: "Hologram",
+    category: "materials",
+    description: "Dark glass with cyan scan lines that climb the model and a bright fresnel rim.",
+    files: ["materials/hologram.ts"],
+    exports: ["hologramMaterial"],
+    usage: `import { Mesh, TorusKnotGeometry } from "three/webgpu";
+import { hologramMaterial } from "@/tslkit/materials/hologram";
+
+scene.add(new Mesh(new TorusKnotGeometry(0.6, 0.22, 200, 32), hologramMaterial()));`,
+    credit: "tslkit (MIT). Made in the tslkit shader editor; open it there from the Examples menu.",
+  },
+  {
+    name: "cells",
+    title: "Cells",
+    category: "materials",
+    description: "Voronoi cells in slate blues, glossy in the middle of each cell and matte at the seams.",
+    files: ["materials/cells.ts"],
+    exports: ["cellsMaterial"],
+    usage: `import { Mesh, TorusKnotGeometry } from "three/webgpu";
+import { cellsMaterial } from "@/tslkit/materials/cells";
+
+scene.add(new Mesh(new TorusKnotGeometry(0.6, 0.22, 200, 32), cellsMaterial()));`,
+    credit: "tslkit (MIT). Made in the tslkit shader editor; open it there from the Examples menu.",
   },
 ];
 

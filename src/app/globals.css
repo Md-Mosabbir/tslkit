@@ -242,6 +242,7 @@
 }
 
 /* The server-rendered index (static-index.tsx) is for crawlers and the moment before the studio mounts. */
-[data-studio] ~ [data-static-index] {
+[data-studio] ~ [data-static-index],
+[data-shader-lab] ~ [data-static-index] {
   display: none;
 }

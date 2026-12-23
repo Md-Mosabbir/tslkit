@@ -10,7 +10,18 @@ import { basename, dirname, join, relative, resolve } from "node:path";
 
 const REGISTRY = (process.env.TSLKIT_REGISTRY ?? "https://tslkit.vercel.app").replace(/\/$/, "");
 const REPO = "Md-Mosabbir/tslkit";
-const CATEGORIES = ["props", "nature", "fx", "characters", "items", "landmarks", "vehicles", "scenes", "lib"];
+const CATEGORIES = [
+  "props",
+  "nature",
+  "fx",
+  "characters",
+  "items",
+  "landmarks",
+  "vehicles",
+  "materials",
+  "scenes",
+  "lib",
+];
 
 const bold = (s) => (process.stdout.isTTY ? `\x1b[1m${s}\x1b[22m` : s);
 const dim = (s) => (process.stdout.isTTY ? `\x1b[2m${s}\x1b[22m` : s);
@@ -157,6 +168,9 @@ function inspect(src, file) {
 function guessUsage(name, category, exports) {
   const fn = exports.find((e) => /^make[A-Z]/.test(e)) ?? exports.find((e) => /Geometry$/.test(e)) ?? exports[0];
   const path = `@/tslkit/${category}/${name}`;
+  const material = exports.find((e) => /Material$/.test(e));
+  if (material)
+    return `import { Mesh, TorusKnotGeometry } from "three/webgpu";\nimport { ${material} } from "${path}";\n\nscene.add(new Mesh(new TorusKnotGeometry(0.6, 0.22, 200, 32), ${material}()));`;
   if (/Geometry$/.test(fn))
     return `import { Mesh } from "three/webgpu";\nimport { ${fn} } from "${path}";\nimport { kitMaterial } from "@/tslkit/lib/kit-material";\n\nscene.add(new Mesh(${fn}(), kitMaterial()));`;
   if (/^[A-Z]/.test(fn))

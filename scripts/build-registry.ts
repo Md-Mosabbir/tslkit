@@ -98,7 +98,7 @@ const llms = [
   "",
   `Each component is TypeScript source you own. Add one with \`npx @md_mosabbir/tslkit add <name>\` (or \`npx shadcn@latest add ${BASE}/r/<name>.json\`); files land in src/tslkit/ and the components they need come with them. Every file imports from "three/webgpu" and "three/tsl" (three ^0.187).`,
   "",
-  "To add a component to the library: write one .ts file that starts with a /** */ comment, imports only three/webgpu, three/tsl and tslkit files by relative path, and exports a function or class; then run `npx @md_mosabbir/tslkit push <file> --category <props|nature|fx|scenes|...>`, which opens a pull request.",
+  "To add a component to the library: write one .ts file that starts with a /** */ comment, imports only three/webgpu, three/tsl and tslkit files by relative path, and exports a function or class; then run `npx @md_mosabbir/tslkit push <file> --category <props|nature|fx|materials|scenes|...>`, which opens a pull request.",
   "",
   "Most props return a BufferGeometry with baked colours; draw it with kitMaterial() from lib/kit-material. Characters, items and landmarks return a Group.",
   "",

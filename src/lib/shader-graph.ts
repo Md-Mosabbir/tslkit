@@ -38,7 +38,7 @@ export interface BuildContext {
 export interface NodeDef {
   type: string;
   title: string;
-  category: "Input" | "Math" | "Vector" | "Pattern" | "Output";
+  category: "Input" | "Math" | "Vector" | "Pattern" | "Colour" | "Output";
   inputs: Socket[];
   outputs: Socket[];
   params?: Param[];
@@ -148,6 +148,24 @@ export const NODE_DEFS: NodeDef[] = [
     code: () => ({ out: "normalWorld" }),
   },
   {
+    type: "viewDir",
+    title: "View direction",
+    category: "Input",
+    inputs: [],
+    outputs: out("vec3"),
+    build: () => ({ out: T.positionViewDirection }),
+    code: () => ({ out: "positionViewDirection" }),
+  },
+  {
+    type: "screenUV",
+    title: "Screen UV",
+    category: "Input",
+    inputs: [],
+    outputs: out("vec2"),
+    build: () => ({ out: T.screenUV }),
+    code: () => ({ out: "screenUV" }),
+  },
+  {
     type: "base",
     title: "Model colour",
     category: "Input",
@@ -174,7 +192,7 @@ export const NODE_DEFS: NodeDef[] = [
     outputs: out("vec3"),
     params: [{ id: "value", label: "colour", kind: "color", default: "#ffc32e" }],
     build: (_i, p) => ({ out: T.color(new Color(String(p.value))) }),
-    code: (_i, p) => ({ out: `color("${p.value}")` }),
+    code: (_i, p) => ({ out: `color("${p.value}").rgb` }),
   },
 
   // ---- maths
@@ -190,6 +208,33 @@ export const NODE_DEFS: NodeDef[] = [
   unary("abs", "Absolute", "abs"),
   unary("fract", "Fraction", "fract"),
   unary("oneMinus", "One minus", "oneMinus"),
+  unary("floor", "Floor", "floor"),
+  unary("sqrt", "Square root", "sqrt"),
+  unary("negate", "Negate", "negate"),
+  {
+    type: "step",
+    title: "Step",
+    category: "Math",
+    inputs: [f("edge", "edge", 0.5), f("x", "x")],
+    outputs: out(),
+    build: (i) => ({ out: tsl.step(i.edge!, i.x!) }),
+    code: (i) => ({ out: `step(${i.edge}, ${i.x})` }),
+  },
+  {
+    type: "remap",
+    title: "Remap",
+    category: "Math",
+    inputs: [
+      f("x", "x"),
+      f("inLo", "from min", 0),
+      f("inHi", "from max", 1),
+      f("outLo", "to min", 0),
+      f("outHi", "to max", 1),
+    ],
+    outputs: out(),
+    build: (i) => ({ out: tsl.remap(i.x!, i.inLo!, i.inHi!, i.outLo!, i.outHi!) }),
+    code: (i) => ({ out: `remap(${i.x}, ${i.inLo}, ${i.inHi}, ${i.outLo}, ${i.outHi})` }),
+  },
   {
     type: "mix",
     title: "Mix",
@@ -254,6 +299,33 @@ export const NODE_DEFS: NodeDef[] = [
     code: (i) => ({ out: `length(${i.v})` }),
   },
   {
+    type: "normalize",
+    title: "Normalize",
+    category: "Vector",
+    inputs: [v3("v", "vector", [0, 1, 0])],
+    outputs: out("vec3"),
+    build: (i) => ({ out: tsl.normalize(i.v!) }),
+    code: (i) => ({ out: `normalize(${i.v})` }),
+  },
+  {
+    type: "dot",
+    title: "Dot",
+    category: "Vector",
+    inputs: [v3("a", "a", [0, 1, 0]), v3("b", "b", [0, 1, 0])],
+    outputs: out(),
+    build: (i) => ({ out: tsl.dot(i.a!, i.b!) }),
+    code: (i) => ({ out: `dot(${i.a}, ${i.b})` }),
+  },
+  {
+    type: "distance",
+    title: "Distance",
+    category: "Vector",
+    inputs: [v3("a", "a"), v3("b", "b")],
+    outputs: out(),
+    build: (i) => ({ out: tsl.distance(i.a!, i.b!) }),
+    code: (i) => ({ out: `distance(${i.a}, ${i.b})` }),
+  },
+  {
     type: "scale",
     title: "Scale",
     category: "Vector",
@@ -272,6 +344,53 @@ export const NODE_DEFS: NodeDef[] = [
     outputs: out(),
     build: (i) => ({ out: tsl.mx_noise_float(tsl.vec3(i.p!).mul(i.scale!)).mul(0.5).add(0.5) }),
     code: (i) => ({ out: `mx_noise_float(vec3(${i.p}).mul(${i.scale})).mul(0.5).add(0.5)` }),
+  },
+  {
+    type: "fbm",
+    title: "Fractal noise",
+    category: "Pattern",
+    inputs: [v3("p", "at"), f("scale", "scale", 2), f("octaves", "octaves", 4)],
+    outputs: out(),
+    build: (i) => ({
+      out: tsl.mx_fractal_noise_float(tsl.vec3(i.p!).mul(i.scale!), i.octaves!, 2, 0.5).mul(0.5).add(0.5),
+    }),
+    code: (i) => ({
+      out: `mx_fractal_noise_float(vec3(${i.p}).mul(${i.scale}), ${i.octaves}, 2, 0.5).mul(0.5).add(0.5)`,
+    }),
+  },
+  {
+    type: "voronoi",
+    title: "Voronoi",
+    category: "Pattern",
+    inputs: [v3("p", "at"), f("scale", "scale", 4), f("jitter", "jitter", 1)],
+    outputs: out(),
+    build: (i) => ({ out: tsl.mx_worley_noise_float(tsl.vec3(i.p!).mul(i.scale!), i.jitter!) }),
+    code: (i) => ({ out: `mx_worley_noise_float(vec3(${i.p}).mul(${i.scale}), ${i.jitter})` }),
+  },
+  {
+    type: "rings",
+    title: "Rings",
+    category: "Pattern",
+    inputs: [v3("p", "at"), f("count", "count", 8)],
+    outputs: out(),
+    build: (i) => ({ out: tsl.fract(tsl.length(i.p!).mul(i.count!)) }),
+    code: (i) => ({ out: `fract(length(${i.p}).mul(${i.count}))` }),
+  },
+  {
+    type: "grid",
+    title: "Grid",
+    category: "Pattern",
+    inputs: [{ id: "uv", label: "uv", type: "vec2" }, f("scale", "scale", 10), f("width", "line", 0.06)],
+    outputs: out(),
+    build: (i) => {
+      const g = tsl.fract((i.uv ?? T.uv()).mul(i.scale!));
+      const e = tsl.float(1).sub(i.width!);
+      return { out: tsl.max(tsl.step(e, g.x), tsl.step(e, g.y)) };
+    },
+    code: (i) => {
+      const g = `fract(${i.uv ?? "uv()"}.mul(${i.scale}))`;
+      return { out: `max(step(float(1).sub(${i.width}), ${g}.x), step(float(1).sub(${i.width}), ${g}.y))` };
+    },
   },
   {
     type: "checker",
@@ -299,6 +418,63 @@ export const NODE_DEFS: NodeDef[] = [
     outputs: out(),
     build: (i) => ({ out: T.normalView.dot(T.positionViewDirection).abs().oneMinus().pow(i.power!) }),
     code: (i) => ({ out: `normalView.dot(positionViewDirection).abs().oneMinus().pow(${i.power})` }),
+  },
+
+  // ---- colour
+  {
+    type: "ramp",
+    title: "Colour ramp",
+    category: "Colour",
+    inputs: [f("t", "t", 0.5)],
+    outputs: out("vec3"),
+    params: [
+      { id: "a", label: "start", kind: "color", default: "#1b1f3b" },
+      { id: "b", label: "middle", kind: "color", default: "#e4572e" },
+      { id: "c", label: "end", kind: "color", default: "#ffd166" },
+    ],
+    build: (i, p) => {
+      const [a, b, c] = [p.a, p.b, p.c].map((v) => T.color(new Color(String(v))));
+      return { out: tsl.mix(tsl.mix(a, b, tsl.smoothstep(0, 0.5, i.t!)), c, tsl.smoothstep(0.5, 1, i.t!)) };
+    },
+    code: (i, p) => ({
+      out: `mix(mix(color("${p.a}"), color("${p.b}"), smoothstep(0, 0.5, ${i.t})), color("${p.c}"), smoothstep(0.5, 1, ${i.t}))`,
+    }),
+  },
+  {
+    type: "hue",
+    title: "Hue shift",
+    category: "Colour",
+    inputs: [v3("c", "colour", [1, 0, 0]), f("amount", "turns", 0.25)],
+    outputs: out("vec3"),
+    build: (i) => ({ out: tsl.hue(i.c!, i.amount!.mul(Math.PI * 2)) }),
+    code: (i) => ({ out: `hue(${i.c}, ${i.amount}.mul(${num(Math.PI * 2)}))` }),
+  },
+  {
+    type: "saturation",
+    title: "Saturation",
+    category: "Colour",
+    inputs: [v3("c", "colour", [1, 0, 0]), f("amount", "amount", 1)],
+    outputs: out("vec3"),
+    build: (i) => ({ out: tsl.saturation(i.c!, i.amount!) }),
+    code: (i) => ({ out: `saturation(${i.c}, ${i.amount})` }),
+  },
+  {
+    type: "luminance",
+    title: "Brightness",
+    category: "Colour",
+    inputs: [v3("c", "colour", [1, 1, 1])],
+    outputs: out(),
+    build: (i) => ({ out: tsl.luminance(i.c!) }),
+    code: (i) => ({ out: `luminance(${i.c})` }),
+  },
+  {
+    type: "posterize",
+    title: "Posterize",
+    category: "Colour",
+    inputs: [v3("c", "colour", [1, 1, 1]), f("steps", "steps", 4)],
+    outputs: out("vec3"),
+    build: (i) => ({ out: tsl.posterize(i.c!, i.steps!) }),
+    code: (i) => ({ out: `posterize(${i.c}, ${i.steps})` }),
   },
 
   // ---- output
@@ -466,35 +642,15 @@ export function buildMaterial(g: ShaderGraph, ctx: BuildContext): MeshStandardNo
   return m;
 }
 
-const TSL_NAMES = [
-  "time",
-  "uv",
-  "positionLocal",
-  "positionWorld",
-  "normalWorld",
-  "normalLocal",
-  "normalView",
-  "positionViewDirection",
-  "float",
-  "vec3",
-  "color",
-  "sin",
-  "cos",
-  "abs",
-  "fract",
-  "oneMinus",
-  "mix",
-  "smoothstep",
-  "clamp",
-  "length",
-  "mx_noise_float",
-  "checker",
-  "step",
-  "attribute",
-];
+/** Every TSL export the generated source calls or names, for its import line. */
+function tslNamesIn(src: string): string[] {
+  const names = new Set<string>();
+  for (const m of src.matchAll(/(?<![.\w"])([A-Za-z_]\w*)/g)) if (m[1]! in T) names.add(m[1]!);
+  return [...names].sort();
+}
 
-/** The graph as TSL source: one const per node, then the material. */
-export function graphToCode(g: ShaderGraph): string {
+/** The graph as statements: one const per node that needs a name, and the output's expressions. */
+function compile(g: ShaderGraph): { lines: string[]; output: In<string | undefined> | null } {
   const lines: string[] = [];
   let k = 0;
   const { output } = walk<string>(
@@ -503,7 +659,7 @@ export function graphToCode(g: ShaderGraph): string {
       const res = d.code(i as In<string>, paramsOf(n, d));
       const named: In<string> = {};
       for (const [key, expr] of Object.entries(res)) {
-        if (/^[\w.]+$/.test(expr) || /^(float|color)\([^()]*\)$/.test(expr)) {
+        if (/^[\w.]+$/.test(expr) || /^(float|color)\([^()]*\)(\.rgb)?$/.test(expr)) {
           named[key] = expr;
           continue;
         }
@@ -515,24 +671,113 @@ export function graphToCode(g: ShaderGraph): string {
     },
     fallbackCode,
   );
-  const used = TSL_NAMES.filter((name) =>
-    new RegExp(`(?<![.\\w])${name}\\b`).test(lines.join("\n") + JSON.stringify(output)),
-  );
-  if (!used.includes("attribute")) used.push("attribute");
+  // Drop consts nothing reads (e.g. a Split's unused channels), until none are left.
+  const rest = () => lines.join("\n") + JSON.stringify(output);
+  for (let changed = true; changed;) {
+    changed = false;
+    for (let j = lines.length - 1; j >= 0; j--) {
+      const name = lines[j]!.match(/^const (\w+) =/)?.[1];
+      if (name && !new RegExp(`\\b${name}\\b`).test(rest().replace(lines[j]!, ""))) {
+        lines.splice(j, 1);
+        changed = true;
+      }
+    }
+  }
+  return { lines, output };
+}
+
+/** The lines that set the material's slots from the output's expressions. */
+function slotLines(g: ShaderGraph, output: In<string | undefined> | null, v = "material"): string[] {
+  if (!output) return [];
+  const r = [
+    `${v}.colorNode = ${output.color};`,
+    `${v}.emissiveNode = ${output.emissive};`,
+    `${v}.roughnessNode = ${output.roughness};`,
+    `${v}.metalnessNode = ${output.metalness};`,
+  ];
+  if (displaced(g)) r.push(`${v}.positionNode = positionLocal.add(normalLocal.mul(${output.displace}));`);
+  return r;
+}
+
+/** True when the graph reads the model's colour (the "Model colour" node). */
+const usesBase = (g: ShaderGraph) => g.nodes.some((n) => n.type === "base");
+
+/** The graph as TSL source: one const per node, then the material. */
+export function graphToCode(g: ShaderGraph): string {
+  const { lines, output } = compile(g);
+  const tail = ["", "const material = new MeshStandardNodeMaterial();", ...slotLines(g, output)];
+  const base = usesBase(g)
+    ? [
+        `// The model's own colour (vertex colours here; use your material's colour otherwise).`,
+        `const baseColor = attribute("color", "vec3");`,
+      ]
+    : [];
+  const body = [...base, ...lines, ...tail];
   const head = [
     `import { MeshStandardNodeMaterial } from "three/webgpu";`,
-    `import { ${[...new Set([...used, "positionLocal", "normalLocal"])].sort().join(", ")} } from "three/tsl";`,
+    `import { ${tslNamesIn(body.filter((l) => !l.startsWith("//")).join("\n")).join(", ")} } from "three/tsl";`,
     "",
-    `// The model's own colour (vertex colours here; use your material's colour otherwise).`,
-    `const baseColor = attribute("color", "vec3");`,
   ];
-  const tail = ["", "const material = new MeshStandardNodeMaterial();"];
-  if (output) {
-    tail.push(`material.colorNode = ${output.color};`);
-    tail.push(`material.emissiveNode = ${output.emissive};`);
-    tail.push(`material.roughnessNode = ${output.roughness};`);
-    tail.push(`material.metalnessNode = ${output.metalness};`);
-    if (displaced(g)) tail.push(`material.positionNode = positionLocal.add(normalLocal.mul(${output.displace}));`);
-  }
-  return [...head, ...lines, ...tail].join("\n");
+  return [...head, ...body].join("\n");
+}
+
+export interface ComponentInfo {
+  /** kebab-case, e.g. "lava". The function becomes lavaMaterial(). */
+  name: string;
+  title: string;
+  /** One or two sentences: what it looks like. */
+  description: string;
+}
+
+export const componentFn = (name: string) => {
+  const camel = name.replace(/-([a-z0-9])/g, (_, c: string) => c.toUpperCase()).replace(/^[^a-z]+/, "") || "my";
+  return /Material$/.test(camel) || camel === "material" ? camel : `${camel}Material`;
+};
+
+/**
+ * The graph as a tslkit component file (registry/materials/<name>.ts): a doc
+ * comment, then one function that returns the material. Ready for
+ * `npx @md_mosabbir/tslkit push`.
+ */
+export function graphToComponent(g: ShaderGraph, info: ComponentInfo): string {
+  const { lines, output } = compile(g);
+  const fn = componentFn(info.name);
+  const base = usesBase(g);
+  const body = [
+    ...lines,
+    "",
+    "const material = new MeshStandardNodeMaterial();",
+    ...slotLines(g, output),
+    "return material;",
+  ];
+  const names = tslNamesIn([...body, base ? `color("")` : ""].join("\n"));
+  const wrapped = info.description.replace(/(.{1,100})(\s+|$)/g, " * $1\n").trimEnd();
+  return [
+    "/**",
+    ` * ${info.title}.`,
+    " *",
+    wrapped,
+    " *",
+    " * Made in the tslkit shader editor (https://tslkit.vercel.app/editor).",
+    " */",
+    `import { MeshStandardNodeMaterial${base ? ", type Node" : ""} } from "three/webgpu";`,
+    `import { ${names.join(", ")} } from "three/tsl";`,
+    "",
+    `/** ${info.title}.${base ? ' `baseColor` is the model\'s own colour; pass `attribute("color", "vec3")` for vertex colours.' : ""} */`,
+    `export function ${fn}(${base ? `baseColor: Node<"vec3"> = color("#d9d9d9").rgb` : ""}): MeshStandardNodeMaterial {`,
+    ...body.map((l) => (l ? `  ${l}` : "")),
+    "}",
+    "",
+  ].join("\n");
+}
+
+/** A playground snippet for an exported component (the manifest's `usage`). */
+export function componentUsage(info: ComponentInfo): string {
+  const fn = componentFn(info.name);
+  return [
+    `import { Mesh, TorusKnotGeometry } from "three/webgpu";`,
+    `import { ${fn} } from "@/tslkit/materials/${info.name}";`,
+    "",
+    `scene.add(new Mesh(new TorusKnotGeometry(0.6, 0.22, 200, 32), ${fn}()));`,
+  ].join("\n");
 }
