@@ -1,0 +1,248 @@
+/**
+ * How the site shows each registry item: what to build, and how to animate it.
+ * Browser-only (bots and the Clinker draw their marks on a canvas).
+ */
+import { Group, Mesh, MeshStandardNodeMaterial, type BufferGeometry, type Object3D } from "three/webgpu";
+
+import { kitMaterial, tintTags, MEADOW, type KitMaterialOptions } from "@registry/lib/kit-material";
+import { Builder, at } from "@registry/lib/builder";
+import { linear } from "@registry/lib/color";
+import { Merger } from "@registry/lib/merger";
+import { BoxGeometry, ConeGeometry, CylinderGeometry, Matrix4 } from "three/webgpu";
+
+import { basaltGeometry } from "@registry/props/basalt";
+import { rockGeometry } from "@registry/props/rock";
+import { fenceGeometry } from "@registry/props/fence";
+import { logGeometry } from "@registry/props/log";
+import { stumpGeometry } from "@registry/props/stump";
+import { hayGeometry } from "@registry/props/hay";
+import { campGeometry } from "@registry/props/camp";
+import { lampGeometry } from "@registry/props/lamp";
+import { stonesGeometry } from "@registry/props/stones";
+import { windmillGeometry, WINDMILL_HUB } from "@registry/props/windmill";
+import { mushroomGeometry } from "@registry/props/mushroom";
+import { flowerPatchGeometry, FLOWER_PALETTES } from "@registry/props/flower-patch";
+import { flowerMixGeometry } from "@registry/props/flower-mix";
+import { glowFlowerGeometry } from "@registry/props/glow-flower";
+import { benchGeometry } from "@registry/props/bench";
+import { bricksGeometry } from "@registry/props/bricks";
+import { cratesGeometry } from "@registry/props/crates";
+import { bowlingGeometry } from "@registry/props/bowling";
+import { conesGeometry } from "@registry/props/cones";
+import { outhouseGeometry } from "@registry/props/outhouse";
+import { lanternsGeometry } from "@registry/props/lanterns";
+import { standGeometry } from "@registry/props/stand";
+import { turbineGeometry, TURBINE_HUB } from "@registry/props/turbine";
+import { lighthouseGeometry } from "@registry/props/lighthouse";
+import { rampGeometry } from "@registry/props/ramp";
+import { gantryGeometry } from "@registry/props/gantry";
+
+import { animateBot, makeBot, type BotKind, type Mood } from "@registry/characters/bots";
+import { Clinker, type ClinkerState } from "@registry/characters/clinker";
+import { makeItem, ITEM_KINDS, type ItemKind } from "@registry/items/items";
+import { makeGem } from "@registry/items/gems";
+import {
+  makeChimeFrame,
+  makeDock,
+  makeGarden,
+  makeIslandLighthouse,
+  makePondEdge,
+  makeRuins,
+  makeSignpost,
+} from "@registry/landmarks/island";
+import { makeJeep } from "@registry/vehicles/jeep";
+
+export interface Preview {
+  object: Object3D;
+  update?: (t: number, dt: number) => void;
+}
+
+export interface PreviewDef {
+  /** Named versions the viewer can switch between. The first is the default. */
+  variants?: readonly string[];
+  make(variant: string): Preview;
+}
+
+function kit(geo: BufferGeometry, opts?: KitMaterialOptions): Preview {
+  const m = new Mesh(geo, kitMaterial(opts));
+  m.castShadow = m.receiveShadow = true;
+  return { object: m };
+}
+
+const SEEDS = ["1", "2", "3", "4", "5"] as const;
+
+export const PREVIEWS: Record<string, PreviewDef> = {
+  builder: {
+    make: () => {
+      const b = new Builder();
+      const red = linear(0xd8352a);
+      const band = linear(0xffc32e);
+      for (let i = 0; i < 3; i++)
+        b.add(new BoxGeometry(0.8, 0.8, 0.8), at(i * 0.9 - 0.9, 0.4, 0, 0, i * 0.3), red, { top: band });
+      b.add(new ConeGeometry(0.3, 0.6, 8), at(0, 1.1, 0), band, { glow: 1 });
+      return kit(b.build());
+    },
+  },
+  "kit-material": {
+    make: () => kit(windmillGeometry(), { hub: WINDMILL_HUB, spinRate: 0.8 }),
+  },
+  merger: {
+    make: () => {
+      const m = new Merger();
+      const mx = new Matrix4();
+      for (let i = 0; i < 9; i++) {
+        mx.makeTranslation((i % 3) - 1, 0.4 + Math.floor(i / 3) * 0.05, Math.floor(i / 3) - 1);
+        m.add(new CylinderGeometry(0.35, 0.4, 0.8, 7), mx, [0xc9bfae, 0xa99f90, 0xb4aca2][i % 3]!, 0.2);
+      }
+      const mesh = new Mesh(
+        m.build(),
+        new MeshStandardNodeMaterial({ vertexColors: true, flatShading: true, roughness: 0.85 }),
+      );
+      return { object: mesh };
+    },
+  },
+
+  basalt: { variants: ["11", "29", "47"], make: (v) => kit(basaltGeometry(Number(v))) },
+  rock: {
+    variants: SEEDS,
+    make: (v) => {
+      const m = new Mesh(
+        rockGeometry(Number(v)),
+        new MeshStandardNodeMaterial({ color: 0xb4aca2, roughness: 0.9, flatShading: true }),
+      );
+      m.castShadow = m.receiveShadow = true;
+      return { object: m };
+    },
+  },
+  fence: {
+    make: () => {
+      const g = new Group();
+      for (let i = 0; i < 4; i++) {
+        const m = kit(fenceGeometry()).object;
+        m.position.z = (i - 1.5) * 2.5;
+        g.add(m);
+      }
+      return { object: g };
+    },
+  },
+  log: { make: () => kit(logGeometry()) },
+  stump: { make: () => kit(stumpGeometry()) },
+  hay: { make: () => kit(hayGeometry()) },
+  camp: { make: () => kit(campGeometry()) },
+  lamp: { make: () => kit(lampGeometry()) },
+  stones: { make: () => kit(stonesGeometry()) },
+  windmill: { make: () => kit(windmillGeometry(), { hub: WINDMILL_HUB, spinRate: 0.8 }) },
+  mushroom: { variants: SEEDS, make: (v) => kit(mushroomGeometry(Number(v))) },
+  "flower-patch": {
+    variants: ["pink", "gold", "lilac"],
+    make: (v) => kit(flowerPatchGeometry(7, FLOWER_PALETTES[v as keyof typeof FLOWER_PALETTES])),
+  },
+  "flower-mix": { variants: SEEDS, make: (v) => kit(tintTags(flowerMixGeometry(Number(v)), MEADOW, Number(v))) },
+  "glow-flower": {
+    variants: SEEDS,
+    make: (v) => kit(tintTags(glowFlowerGeometry(Number(v)), MEADOW, Number(v)), { glowGain: 2.4 }),
+  },
+  bench: { make: () => kit(benchGeometry()) },
+  bricks: { make: () => kit(bricksGeometry()) },
+  crates: { make: () => kit(cratesGeometry()) },
+  bowling: { make: () => kit(bowlingGeometry()) },
+  cones: { make: () => kit(conesGeometry()) },
+  outhouse: { make: () => kit(outhouseGeometry()) },
+  lanterns: { make: () => kit(lanternsGeometry()) },
+  stand: { make: () => kit(standGeometry()) },
+  turbine: { make: () => kit(turbineGeometry(), { hub: TURBINE_HUB, spinRate: 0.6 }) },
+  lighthouse: { make: () => kit(lighthouseGeometry()) },
+  ramp: { make: () => kit(rampGeometry(6, 1.4, 2.2)) },
+  gantry: { make: () => kit(gantryGeometry()) },
+
+  bots: {
+    variants: ["pip", "lumen", "moss", "tock", "kettle"],
+    make: (v) => {
+      const bot = makeBot(v as BotKind);
+      const moods: Mood[] = ["happy", "curious", "excited", "worried"];
+      return {
+        object: bot.root,
+        update: (t) => {
+          bot.mood = moods[Math.floor(t / 2.5) % moods.length]!;
+          animateBot(bot, t, 0, Math.floor(t / 2.5) % 2 === 1);
+        },
+      };
+    },
+  },
+  clinker: {
+    variants: ["cross", "wind up", "calm"],
+    make: (v) => {
+      const c = new Clinker();
+      return {
+        object: c.root,
+        update: (t, dt) => {
+          if (v === "calm") c.state = "calm";
+          else if (v === "wind up") {
+            const k = t % 2;
+            c.state = (k < 0.7 ? "wind" : k < 1.05 ? "recoil" : "move") as ClinkerState;
+            c.stateT = k < 0.7 ? k : k < 1.05 ? k - 0.7 : 0;
+          } else {
+            c.state = "move";
+            c.walk += dt * 3.2;
+          }
+          c.pose(t, v === "cross" ? 1 : 0);
+        },
+      };
+    },
+  },
+
+  "quest-items": {
+    variants: ITEM_KINDS,
+    make: (v) => {
+      const g = makeItem(v as ItemKind);
+      g.scale.setScalar(2.5);
+      return { object: g, update: (t) => (g.rotation.y = t * 0.6) };
+    },
+  },
+  gem: {
+    variants: ["sea", "rose", "amber", "violet"],
+    make: (v) => {
+      const gem = makeGem(["sea", "rose", "amber", "violet"].indexOf(v));
+      gem.root.scale.setScalar(1.6);
+      return { object: gem.root, update: (t) => (gem.cluster.rotation.y = t * 0.4) };
+    },
+  },
+
+  "island-landmarks": {
+    variants: ["lighthouse", "dock", "garden", "pond", "chimes", "ruins", "signpost"],
+    make: (v) => {
+      switch (v) {
+        case "dock":
+          return { object: makeDock() };
+        case "garden": {
+          const g = makeGarden();
+          g.flowers.visible = true;
+          for (const s of g.sprouts) s.rotation.z = 0;
+          return { object: g.group };
+        }
+        case "pond":
+          return { object: makePondEdge() };
+        case "chimes":
+          return { object: makeChimeFrame().group };
+        case "ruins":
+          return { object: makeRuins().group };
+        case "signpost":
+          return { object: makeSignpost() };
+        default: {
+          const lh = makeIslandLighthouse();
+          lh.beam.visible = true;
+          lh.lamp.material.emissive.setHex(0xffd27a);
+          lh.lamp.material.emissiveIntensity = 2;
+          return { object: lh.group, update: (t) => (lh.beam.rotation.y = t * 0.6) };
+        }
+      }
+    },
+  },
+
+  jeep: {
+    make: () => {
+      const j = makeJeep();
+      return { object: j.root, update: (t) => j.roll(t * 3) };
+    },
+  },
+};
