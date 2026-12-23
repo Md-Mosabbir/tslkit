@@ -21,9 +21,9 @@ ports of Bruno Simon's [folio-2025](https://github.com/brunosimon/folio-2025) (M
 ## Add a component
 
 ```bash
-npx tslkit add windmill
-npx tslkit add trees grass water
-npx tslkit list
+npx @md_mosabbir/tslkit add windmill
+npx @md_mosabbir/tslkit add trees grass water
+npx @md_mosabbir/tslkit list
 ```
 
 Files go to `src/tslkit/` (or `tslkit/` without a `src/`), and the helpers a component needs come with it. The CLI adds
@@ -35,7 +35,7 @@ Files go to `src/tslkit/` (or `tslkit/` without a `src/`), and the helpers a com
 Made something? Push it to the library:
 
 ```bash
-npx tslkit push ./src/my-tower.ts --category props --title "Stone tower"
+npx @md_mosabbir/tslkit push ./src/my-tower.ts --category props --title "Stone tower"
 ```
 
 The file must start with a `/** ... */` comment, import only from `three/webgpu`, `three/tsl` and tslkit files (by

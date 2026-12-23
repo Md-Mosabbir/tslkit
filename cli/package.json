@@ -1,5 +1,5 @@
 {
-  "name": "tslkit",
+  "name": "@md_mosabbir/tslkit",
   "version": "0.1.0",
   "description": "Add three.js TSL components from tslkit to your project, or push your own to the library.",
   "license": "MIT",

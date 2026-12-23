@@ -61,7 +61,10 @@ function packageManager(root) {
 }
 
 async function add(names, flags) {
-  if (!names.length) fail("say what to add, e.g. `npx tslkit add windmill`. `npx tslkit list` shows everything.");
+  if (!names.length)
+    fail(
+      "say what to add, e.g. `npx @md_mosabbir/tslkit add windmill`. `npx @md_mosabbir/tslkit list` shows everything.",
+    );
   const root = projectRoot();
   const base = flags.dir ? resolve(flags.dir) : join(root, existsSync(join(root, "src")) ? "src/tslkit" : "tslkit");
   const seen = new Map();
@@ -217,7 +220,7 @@ function sh(cmd, args, cwd) {
 
 async function push(files, flags) {
   const file = files[0];
-  if (!file) fail("say which file to push, e.g. `npx tslkit push ./src/tower.ts`");
+  if (!file) fail("say which file to push, e.g. `npx @md_mosabbir/tslkit push ./src/tower.ts`");
   if (!existsSync(file)) fail(`${file} doesn't exist`);
   const src = readFileSync(file, "utf8");
   const { exports, relativeImports } = inspect(src, file);
@@ -281,7 +284,7 @@ async function push(files, flags) {
       "--title",
       `Add ${o.title}`,
       "--body",
-      `${o.description}\n\nAdds \`registry/${category}/${name}.ts\` and its manifest entry. Pushed with \`npx tslkit push\`.`,
+      `${o.description}\n\nAdds \`registry/${category}/${name}.ts\` and its manifest entry. Pushed with \`npx @md_mosabbir/tslkit push\`.`,
     ],
     work,
   );
@@ -292,13 +295,15 @@ async function push(files, flags) {
 
 const HELP = `tslkit: three.js TSL components you copy into your project
 
-  npx tslkit add <name...>   add components (and the helpers they need)
-      --dir <path>           where files go (default src/tslkit or tslkit)
-      --overwrite            replace files that already exist
-      --no-install           don't install three
-  npx tslkit list            list every component
-  npx tslkit push <file>     put your own component into the library
+  npx @md_mosabbir/tslkit add <name...>   add components (and the helpers they need)
+      --dir <path>                        where files go (default src/tslkit or tslkit)
+      --overwrite                         replace files that already exist
+      --no-install                        don't install three
+  npx @md_mosabbir/tslkit list            list every component
+  npx @md_mosabbir/tslkit push <file>     put your own component into the library
       --name --category --title --description --credit --usage <file>
+
+Installed globally (npm i -g @md_mosabbir/tslkit), the command is just \`tslkit\`.
 
 Browse them at ${REGISTRY}`;
 

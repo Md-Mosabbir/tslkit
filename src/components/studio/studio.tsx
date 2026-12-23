@@ -139,7 +139,7 @@ function visibleIn(model: AnyLayout): Set<PanelKind> {
 }
 
 function installCommand(name: string) {
-  return `npx tslkit add ${name}`;
+  return `npx @md_mosabbir/tslkit add ${name}`;
 }
 
 async function copy(text: string, what: string) {
@@ -464,8 +464,8 @@ function UsePanel() {
         <div>
           <h2 className="mb-2 font-medium">Add your own</h2>
           <p className="text-pretty text-muted-foreground">
-            Made something good? <code className="font-mono">npx tslkit push ./my-thing.ts</code> checks the file and
-            opens a pull request that adds it to the library.
+            Made something good? <code className="font-mono">npx @md_mosabbir/tslkit push ./my-thing.ts</code> checks
+            the file and opens a pull request that adds it to the library.
           </p>
         </div>
       </div>

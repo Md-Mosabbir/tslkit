@@ -3,10 +3,10 @@
 Copy three.js TSL components from [tslkit](https://tslkit.vercel.app) into your project, or add your own to the library.
 
 ```bash
-npx tslkit add windmill            # one component, plus the helpers it needs
-npx tslkit add trees grass water   # several
-npx tslkit list                    # everything in the library
-npx tslkit push ./src/my-tower.ts  # put your own component into tslkit
+npx @md_mosabbir/tslkit add windmill            # one component, plus the helpers it needs
+npx @md_mosabbir/tslkit add trees grass water   # several
+npx @md_mosabbir/tslkit list                    # everything in the library
+npx @md_mosabbir/tslkit push ./src/my-tower.ts  # put your own component into tslkit
 ```
 
 ## add
@@ -27,7 +27,7 @@ github.com/Md-Mosabbir/tslkit with the GitHub CLI (`gh`). Inside a tslkit checko
 commit them yourself.
 
 ```bash
-npx tslkit push ./src/tower.ts --category props --title "Stone tower" --description "A round stone tower with a red roof."
+npx @md_mosabbir/tslkit push ./src/tower.ts --category props --title "Stone tower" --description "A round stone tower with a red roof."
 ```
 
 Options: `--name` (default: the file name), `--category` (props, nature, fx, characters, items, landmarks, vehicles,

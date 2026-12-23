@@ -35,7 +35,7 @@ tslkit is a shadcn-style registry of three.js components written in TSL, plus a 
 2. Add an entry to `ITEMS` in `registry/manifest.ts`. `usage` must run as written in the playground: `scene` and
    `onFrame((t, dt) => ...)` are in scope, and imports use `@/tslkit/<path>`.
 3. Optionally add a preview to `PREVIEWS` in `src/lib/previews.ts` (for variants or animation); without one the site
-   runs the `usage` snippet. `npx tslkit push <file>` does steps 1 and 2 for you.
+   runs the `usage` snippet. `npx @md_mosabbir/tslkit push <file>` does steps 1 and 2 for you.
 4. Run `npm run typecheck && npm run lint && npm run build`.
 
 ## Commands
