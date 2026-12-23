@@ -10,7 +10,18 @@ import { basename, dirname, join, relative, resolve } from "node:path";
 
 const REGISTRY = (process.env.TSLKIT_REGISTRY ?? "https://tslkit.vercel.app").replace(/\/$/, "");
 const REPO = "Md-Mosabbir/tslkit";
-const CATEGORIES = ["props", "nature", "fx", "characters", "items", "landmarks", "vehicles", "scenes", "lib"];
+const CATEGORIES = [
+  "props",
+  "nature",
+  "fx",
+  "characters",
+  "items",
+  "landmarks",
+  "vehicles",
+  "materials",
+  "scenes",
+  "lib",
+];
 
 const bold = (s) => (process.stdout.isTTY ? `\x1b[1m${s}\x1b[22m` : s);
 const dim = (s) => (process.stdout.isTTY ? `\x1b[2m${s}\x1b[22m` : s);
@@ -61,7 +72,10 @@ function packageManager(root) {
 }
 
 async function add(names, flags) {
-  if (!names.length) fail("say what to add, e.g. `npx tslkit add windmill`. `npx tslkit list` shows everything.");
+  if (!names.length)
+    fail(
+      "say what to add, e.g. `npx @md_mosabbir/tslkit add windmill`. `npx @md_mosabbir/tslkit list` shows everything.",
+    );
   const root = projectRoot();
   const base = flags.dir ? resolve(flags.dir) : join(root, existsSync(join(root, "src")) ? "src/tslkit" : "tslkit");
   const seen = new Map();
@@ -154,6 +168,9 @@ function inspect(src, file) {
 function guessUsage(name, category, exports) {
   const fn = exports.find((e) => /^make[A-Z]/.test(e)) ?? exports.find((e) => /Geometry$/.test(e)) ?? exports[0];
   const path = `@/tslkit/${category}/${name}`;
+  const material = exports.find((e) => /Material$/.test(e));
+  if (material)
+    return `import { Mesh, TorusKnotGeometry } from "three/webgpu";\nimport { ${material} } from "${path}";\n\nscene.add(new Mesh(new TorusKnotGeometry(0.6, 0.22, 200, 32), ${material}()));`;
   if (/Geometry$/.test(fn))
     return `import { Mesh } from "three/webgpu";\nimport { ${fn} } from "${path}";\nimport { kitMaterial } from "@/tslkit/lib/kit-material";\n\nscene.add(new Mesh(${fn}(), kitMaterial()));`;
   if (/^[A-Z]/.test(fn))
@@ -198,7 +215,7 @@ function addToCheckout(repo, src, o) {
     description: ${q(o.description)},
     files: [${q(`${o.category}/${o.name}.ts`)}],
     exports: [${o.exports.map(q).join(", ")}],${requires.size ? `\n    requires: [${[...requires].map(q).join(", ")}],` : ""}
-    usage: \`${o.usage.replace(/`/g, "\\`").replace(/\$\{/g, "\\${")}\`,
+    usage: \`${o.usage.replace(/\\/g, "\\\\").replace(/`/g, "\\`").replace(/\$\{/g, "\\${")}\`,
     credit: ${q(o.credit)},
   },
 `;
@@ -217,7 +234,7 @@ function sh(cmd, args, cwd) {
 
 async function push(files, flags) {
   const file = files[0];
-  if (!file) fail("say which file to push, e.g. `npx tslkit push ./src/tower.ts`");
+  if (!file) fail("say which file to push, e.g. `npx @md_mosabbir/tslkit push ./src/tower.ts`");
   if (!existsSync(file)) fail(`${file} doesn't exist`);
   const src = readFileSync(file, "utf8");
   const { exports, relativeImports } = inspect(src, file);
@@ -281,7 +298,7 @@ async function push(files, flags) {
       "--title",
       `Add ${o.title}`,
       "--body",
-      `${o.description}\n\nAdds \`registry/${category}/${name}.ts\` and its manifest entry. Pushed with \`npx tslkit push\`.`,
+      `${o.description}\n\nAdds \`registry/${category}/${name}.ts\` and its manifest entry. Pushed with \`npx @md_mosabbir/tslkit push\`.`,
     ],
     work,
   );
@@ -292,13 +309,15 @@ async function push(files, flags) {
 
 const HELP = `tslkit: three.js TSL components you copy into your project
 
-  npx tslkit add <name...>   add components (and the helpers they need)
-      --dir <path>           where files go (default src/tslkit or tslkit)
-      --overwrite            replace files that already exist
-      --no-install           don't install three
-  npx tslkit list            list every component
-  npx tslkit push <file>     put your own component into the library
+  npx @md_mosabbir/tslkit add <name...>   add components (and the helpers they need)
+      --dir <path>                        where files go (default src/tslkit or tslkit)
+      --overwrite                         replace files that already exist
+      --no-install                        don't install three
+  npx @md_mosabbir/tslkit list            list every component
+  npx @md_mosabbir/tslkit push <file>     put your own component into the library
       --name --category --title --description --credit --usage <file>
+
+Installed globally (npm i -g @md_mosabbir/tslkit), the command is just \`tslkit\`.
 
 Browse them at ${REGISTRY}`;
 

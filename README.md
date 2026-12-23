@@ -21,9 +21,9 @@ ports of Bruno Simon's [folio-2025](https://github.com/brunosimon/folio-2025) (M
 ## Add a component
 
 ```bash
-npx tslkit add windmill
-npx tslkit add trees grass water
-npx tslkit list
+npx @md_mosabbir/tslkit add windmill
+npx @md_mosabbir/tslkit add trees grass water
+npx @md_mosabbir/tslkit list
 ```
 
 Files go to `src/tslkit/` (or `tslkit/` without a `src/`), and the helpers a component needs come with it. The CLI adds
@@ -35,7 +35,7 @@ Files go to `src/tslkit/` (or `tslkit/` without a `src/`), and the helpers a com
 Made something? Push it to the library:
 
 ```bash
-npx tslkit push ./src/my-tower.ts --category props --title "Stone tower"
+npx @md_mosabbir/tslkit push ./src/my-tower.ts --category props --title "Stone tower"
 ```
 
 The file must start with a `/** ... */` comment, import only from `three/webgpu`, `three/tsl` and tslkit files (by
@@ -62,6 +62,15 @@ Each component has a page with:
 - a **shader editor**: build a TSL material from nodes (connect, disconnect, add with Shift+A or right-click), see it
   on the model, and copy it as TSL code or graph JSON,
 - the install command and credits.
+
+### Shader editor
+
+[`/editor`](https://tslkit.vercel.app/editor) is the shader editor on a page of its own: 50 node types (inputs, maths,
+vectors, noise and patterns, colour), a live preview on a shape or any tslkit component, and the generated TSL beside
+it. Start from an example (lava, hologram, cells, toon bands, blueprint grid) or a blank graph. Your graph is kept in
+the browser; **Share** copies a link that carries the whole graph, and **Save**/**Open** use JSON files. **Export
+component** writes a tslkit file (`registry/materials/<name>.ts`, one function that returns the material) and the
+`push` command that offers it to the library.
 
 The panels form a workspace: drag a tab into another panel or onto a panel's edge to split it, drag the dividers to
 resize, and maximise any panel. The layout is saved in your browser.

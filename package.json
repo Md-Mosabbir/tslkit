@@ -13,7 +13,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "typecheck": "tsc --noEmit",
-    "pretypecheck": "npm run registry",
+    "pretypecheck": "npm run registry && next typegen",
     "prelint": "npm run registry"
   },
   "dependencies": {
