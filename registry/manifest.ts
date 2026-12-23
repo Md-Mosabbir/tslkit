@@ -6,7 +6,7 @@
  * entry here, and add a preview in src/lib/previews.ts.
  */
 
-export type Category = "lib" | "props" | "characters" | "items" | "landmarks" | "vehicles";
+export type Category = "lib" | "scenes" | "nature" | "fx" | "props" | "characters" | "items" | "landmarks" | "vehicles";
 
 export interface Item {
   /** Unique, kebab-case. Also the URL slug and the shadcn registry name. */
@@ -31,6 +31,9 @@ export interface Item {
 }
 
 export const CATEGORIES: { id: Category; title: string }[] = [
+  { id: "scenes", title: "Scenes" },
+  { id: "nature", title: "Nature" },
+  { id: "fx", title: "Effects" },
   { id: "props", title: "Props" },
   { id: "characters", title: "Characters" },
   { id: "items", title: "Items" },
@@ -41,6 +44,9 @@ export const CATEGORIES: { id: Category; title: string }[] = [
 
 const FRAMESLICE = "Frameslice hill-road scene (Md Mosabbir Hossain Khan, MIT).";
 const ISLAND = "Frameslice Beacon Island (Md Mosabbir Hossain Khan, MIT).";
+const BRUNO = (what: string) =>
+  `Bruno Simon's folio-2025 (MIT, © Bruno Simon), ${what}, as ported in Frameslice (MIT). See THIRD_PARTY_NOTICES.md.`;
+const ORIGINAL = "tslkit (MIT).";
 const FOLIO_INSPIRED = "Frameslice (MIT). Inspired by the objects in Bruno Simon's folio-2025; no geometry was copied.";
 
 /** A kit prop: one geometry function drawn with kitMaterial(). */
@@ -388,6 +394,219 @@ jeepLamps.value = 1; // 0 turns the lamps off
 onFrame((t) => jeep.roll(t * 3));`,
     credit:
       "Frameslice (MIT). The layout follows Bruno Simon's folio-2025 car (MIT); the shape, proportions and colours are original and no geometry was copied.",
+  },
+  // ---- Bruno Simon's folio-2025 -------------------------------------------
+  {
+    name: "folio",
+    title: "Folio shading and wind",
+    category: "lib",
+    description:
+      "Bruno Simon's look: his seeded random, his tiling perlin texture, his wind and his default material (warm light, purple core shadow, caught drop shadows, light bounced up from the ground).",
+    files: ["lib/folio.ts"],
+    exports: ["folioMaterial", "folioLight", "Wind", "sharedWind", "perlinTexture", "alea"],
+    usage: `import { Mesh, TorusKnotGeometry } from "three/webgpu";
+import { color } from "three/tsl";
+import { folioMaterial, folioLight } from "@/tslkit/lib/folio";
+
+const mesh = new Mesh(new TorusKnotGeometry(0.8, 0.28, 160, 24), folioMaterial({ colorNode: color("#d8cf3b") }));
+mesh.position.y = 1.2;
+scene.add(mesh);
+onFrame((t) => folioLight.direction.value.set(Math.cos(t), 0.8, Math.sin(t)).normalize());`,
+    credit: BRUNO("World/Wind.js, Noises.js and Materials.js"),
+  },
+  {
+    name: "paint",
+    title: "Painted text",
+    category: "lib",
+    description: "Paints centred lines of text on a coloured ground into a texture, for signs, boards and banners.",
+    files: ["lib/paint.ts"],
+    exports: ["paintText"],
+    usage: `import { Mesh, MeshStandardNodeMaterial, PlaneGeometry } from "three/webgpu";
+import { paintText } from "@/tslkit/lib/paint";
+
+const map = paintText(["HELLO", "world"], { background: "#ffc32e", border: "#222" });
+const sign = new Mesh(new PlaneGeometry(4, 2), new MeshStandardNodeMaterial({ map }));
+sign.position.y = 1.5;
+scene.add(sign);`,
+    credit: ORIGINAL,
+  },
+  {
+    name: "trees",
+    title: "Trees, bushes and flowers",
+    category: "nature",
+    description:
+      "Bruno Simon's oak, birch and cherry: his trunk models with balls of camera-facing leaves cut out by his foliage shape, swaying in the wind. Also round bushes and white flower tufts.",
+    files: ["nature/trees.ts", "nature/folio-data.ts"],
+    exports: ["makeTree", "makeBush", "makeFlowers", "leafBalls", "TREE_KINDS", "FOLIAGE_COLORS"],
+    requires: ["folio"],
+    usage: `import { makeTree, makeBush, makeFlowers } from "@/tslkit/nature/trees";
+import { sharedWind } from "@/tslkit/lib/folio";
+
+const oak = makeTree("oak");
+scene.add(oak);
+const bush = makeBush(3, 2);
+bush.position.set(3, 0, 1);
+scene.add(bush, makeFlowers(40, 2.5));
+onFrame((t, dt) => sharedWind.update(dt));`,
+    credit: BRUNO("World/Trees.js, Foliage.js, Bushes.js and Flowers.js (trunk models and leaf data included)"),
+  },
+  {
+    name: "grass",
+    title: "Grass field",
+    category: "nature",
+    description:
+      "Bruno Simon's grass: thousands of single-triangle blades that face the camera and bend in the wind, dark at the foot and lit at the tip, on a round patch.",
+    files: ["nature/grass.ts"],
+    exports: ["makeGrass", "GRASS_COLOR"],
+    requires: ["folio"],
+    usage: `import { makeGrass } from "@/tslkit/nature/grass";
+import { sharedWind } from "@/tslkit/lib/folio";
+
+scene.add(makeGrass({ size: 10 }));
+onFrame((t, dt) => sharedWind.update(dt));`,
+    credit: BRUNO("World/Grass.js"),
+  },
+  {
+    name: "water",
+    title: "Pond",
+    category: "nature",
+    description:
+      "Clear water running from turquoise shallows to a deep-blue middle, with white ripple lines rolling to the shore and a white rim at the edge.",
+    files: ["nature/water.ts"],
+    exports: ["makePond"],
+    requires: ["folio"],
+    usage: `import { makePond } from "@/tslkit/nature/water";
+
+const pond = makePond({ radius: 5 });
+scene.add(pond.mesh);
+pond.speed.value = 1.5; // ripples roll faster`,
+    credit: BRUNO("World/WaterSurface.js"),
+  },
+  {
+    name: "lightning",
+    title: "Lightning",
+    category: "fx",
+    description:
+      "Blue sparks rise from the ground, then an orange-to-blue bolt lands, drifts out and thins, and a burst of sparks scatters. Strike where you like, or let it storm at random.",
+    files: ["fx/lightning.ts"],
+    exports: ["Lightning", "ANTICIPATION"],
+    requires: ["folio"],
+    usage: `import { Lightning } from "@/tslkit/fx/lightning";
+
+const storm = new Lightning({ odds: 0.35, radius: 6 });
+scene.add(storm.group);
+storm.strike(0, 0, 0);
+onFrame((t, dt) => storm.update(dt));`,
+    credit: BRUNO("World/Lightnings.js and Geometries/LineGeometry.js"),
+  },
+  {
+    name: "rain",
+    title: "Rain and snow",
+    category: "fx",
+    description:
+      "Thin falling lines that lean with the wind and loop in a square; turn up the snow and they slow down and turn into white flakes.",
+    files: ["fx/rain.ts"],
+    exports: ["Rain"],
+    requires: ["folio"],
+    usage: `import { Rain } from "@/tslkit/fx/rain";
+
+const rain = new Rain({ size: 20 });
+rain.set(0.8, 0, 0.5); // rain, snow, wind (0..1)
+scene.add(rain.mesh);
+onFrame((t, dt) => rain.update(dt));`,
+    credit: BRUNO("World/RainLines.js"),
+  },
+  {
+    name: "fireflies",
+    title: "Fireflies",
+    category: "fx",
+    description: "Small orange glowing discs drifting lazily over the ground. Fade them in at night with `night`.",
+    files: ["fx/fireflies.ts"],
+    exports: ["makeFireflies"],
+    requires: ["folio"],
+    usage: `import { makeFireflies } from "@/tslkit/fx/fireflies";
+
+const ff = makeFireflies({ count: 60, span: 8 });
+scene.add(ff.mesh);
+ff.night.value = 1;`,
+    credit: BRUNO("World/PoleLights.js fireflies"),
+  },
+  {
+    name: "boost-trail",
+    title: "Boost trail",
+    category: "fx",
+    description:
+      "A glowing ribbon that streams behind whatever you move, orange at the head through pink to deep blue, fading as it goes.",
+    files: ["fx/boost-trail.ts"],
+    exports: ["BoostTrail"],
+    usage: `import { BoostTrail } from "@/tslkit/fx/boost-trail";
+
+const trail = new BoostTrail();
+scene.add(trail.mesh);
+onFrame((t, dt) => {
+  trail.position.set(Math.cos(t) * 3, 1 + Math.sin(t * 3) * 0.3, Math.sin(t) * 3);
+  trail.update(dt);
+});`,
+    credit: BRUNO("Trails.js"),
+  },
+  {
+    name: "road",
+    title: "Road",
+    category: "props",
+    description:
+      "Country road along any path: dark grainy asphalt, white edge lines, a dashed yellow centre line and dusty verges, all drawn in the shader.",
+    files: ["props/road.ts"],
+    exports: ["makeRoad", "roadGeometry", "roadMaterial"],
+    usage: `import { makeRoad } from "@/tslkit/props/road";
+
+scene.add(makeRoad([[-20, 0, 0], [-6, 0, 4], [6, 0, -4], [20, 0, 0]]));`,
+    credit: "Frameslice hill road (MIT), rebuilt for tslkit.",
+  },
+  {
+    name: "billboard",
+    title: "Roadside board",
+    category: "props",
+    description:
+      "A big painted board on two wooden posts with a frame and a roof plank. Paint your own text or picture on it.",
+    files: ["props/billboard.ts"],
+    exports: ["makeBillboard"],
+    requires: ["builder", "kit-material", "paint"],
+    usage: `import { makeBillboard } from "@/tslkit/props/billboard";
+
+const board = makeBillboard(["mosabbir.tech", "come say hi"]);
+scene.add(board.group);
+board.glow.value = 0.6; // lit at night`,
+    credit: "Frameslice road boards (MIT).",
+  },
+  {
+    name: "banner",
+    title: "Banner flag",
+    category: "props",
+    description: "A tall feather banner on a pole, rippling in the wind, with your text painted along it.",
+    files: ["props/banner.ts"],
+    exports: ["makeBanner"],
+    requires: ["paint"],
+    usage: `import { makeBanner } from "@/tslkit/props/banner";
+
+const flag = makeBanner("START", { background: "#3b4cc0" });
+scene.add(flag.group);`,
+    credit: ORIGINAL,
+  },
+  {
+    name: "meadow",
+    title: "Meadow",
+    category: "scenes",
+    description:
+      "A template scene: grass, a pond, an oak, a birch and a cherry, bushes, flowers, a road with a painted board, a banner, a lamp and fireflies.",
+    files: ["scenes/meadow.ts"],
+    exports: ["makeMeadow"],
+    requires: ["trees", "grass", "water", "fireflies", "road", "billboard", "banner", "lamp", "kit-material"],
+    usage: `import { makeMeadow } from "@/tslkit/scenes/meadow";
+
+const meadow = makeMeadow({ sign: ["my island", "est. 2026"] });
+scene.add(meadow.group);
+onFrame((t, dt) => meadow.update(dt));`,
+    credit: BRUNO("the grass, trees, water and fireflies") + " Layout original to tslkit.",
   },
 ];
 

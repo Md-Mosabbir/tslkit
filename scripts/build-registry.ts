@@ -4,6 +4,7 @@
  *   public/r/registry.json the index, in shadcn's registry format
  *   public/llms.txt        a plain-text map of the library for AI agents
  *
+ * The item JSON is what `npx tslkit add` reads (and it's valid shadcn too).
  * Runs before `dev` and `build`. Set TSLKIT_URL to the deployed origin.
  */
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -95,7 +96,9 @@ const llms = [
   "",
   "> Copy-paste 3D components for three.js, written in TSL (three's node shading language) for WebGPURenderer, with a WebGL2 fallback.",
   "",
-  `Each component is TypeScript source you own. Add one with \`npx shadcn@latest add ${BASE}/r/<name>.json\`; files land in src/tslkit/ and the components they need come with them. Every file imports from "three/webgpu" and "three/tsl" (three ^0.187).`,
+  `Each component is TypeScript source you own. Add one with \`npx tslkit add <name>\` (or \`npx shadcn@latest add ${BASE}/r/<name>.json\`); files land in src/tslkit/ and the components they need come with them. Every file imports from "three/webgpu" and "three/tsl" (three ^0.187).`,
+  "",
+  "To add a component to the library: write one .ts file that starts with a /** */ comment, imports only three/webgpu, three/tsl and tslkit files by relative path, and exports a function or class; then run `npx tslkit push <file> --category <props|nature|fx|scenes|...>`, which opens a pull request.",
   "",
   "Most props return a BufferGeometry with baked colours; draw it with kitMaterial() from lib/kit-material. Characters, items and landmarks return a Group.",
   "",
@@ -109,7 +112,7 @@ const llms = [
         "",
         i.description,
         "",
-        `- Install: npx shadcn@latest add ${url(i.name)}`,
+        `- Install: npx tslkit add ${i.name}`,
         `- Exports: ${i.exports.join(", ")}`,
         `- Files: ${i.files.map((f) => `src/tslkit/${f}`).join(", ")}`,
         ...(i.requires?.length ? [`- Requires: ${i.requires.join(", ")}`] : []),

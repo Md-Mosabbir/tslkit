@@ -1,0 +1,32 @@
+{
+  "name": "tslkit",
+  "version": "0.1.0",
+  "description": "Add three.js TSL components from tslkit to your project, or push your own to the library.",
+  "license": "MIT",
+  "author": "Md Mosabbir Hossain Khan",
+  "homepage": "https://tslkit.vercel.app",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Md-Mosabbir/tslkit.git",
+    "directory": "cli"
+  },
+  "keywords": [
+    "three",
+    "threejs",
+    "tsl",
+    "webgpu",
+    "components",
+    "3d"
+  ],
+  "type": "module",
+  "bin": {
+    "tslkit": "bin/tslkit.mjs"
+  },
+  "files": [
+    "bin",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=18"
+  }
+}

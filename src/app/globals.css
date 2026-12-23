@@ -128,3 +128,115 @@
     @apply font-sans;
   }
 }
+
+/* ---- studio workspace (react-resizable-panels Workspace, styled by its data attributes) ---- */
+.studio-workspace {
+  background: var(--border);
+}
+.studio-workspace [data-tabset] {
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+  background: var(--background);
+}
+.studio-workspace [data-tabset-header] {
+  display: flex;
+  align-items: stretch;
+  height: 2rem;
+  flex-shrink: 0;
+  border-bottom: 1px solid var(--border);
+  background: var(--muted);
+}
+.studio-workspace [data-tab-list] {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+}
+.studio-workspace .studio-tab {
+  display: flex;
+  align-items: center;
+  padding: 0 0.75rem;
+  font-size: 0.8125rem;
+  white-space: nowrap;
+  color: var(--muted-foreground);
+  border-right: 1px solid var(--border);
+  cursor: grab;
+  user-select: none;
+}
+.studio-workspace .studio-tab:hover {
+  color: var(--foreground);
+}
+.studio-workspace .studio-tab[data-tab-selected] {
+  color: var(--foreground);
+  background: var(--background);
+  box-shadow: inset 0 -1px 0 var(--background);
+}
+.studio-workspace [data-tabset-active] .studio-tab[data-tab-selected] {
+  box-shadow: inset 0 2px 0 var(--foreground);
+}
+.studio-workspace .studio-tab:focus-visible {
+  outline: 2px solid var(--foreground);
+  outline-offset: -2px;
+}
+.studio-workspace .studio-tab[data-tab-dragging] {
+  opacity: 0.4;
+}
+.studio-workspace [data-tabset-toolbar] {
+  display: flex;
+  align-items: center;
+  padding: 0 0.25rem;
+}
+.studio-workspace .studio-tool {
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 0.25rem;
+  color: var(--muted-foreground);
+}
+.studio-workspace .studio-tool:hover {
+  color: var(--foreground);
+  background: var(--background);
+}
+.studio-workspace [data-tab-panels] {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+.studio-workspace [data-tab-content] {
+  height: 100%;
+  min-height: 0;
+}
+.studio-workspace [data-separator] {
+  background: var(--border);
+  flex-shrink: 0;
+}
+.studio-workspace [data-separator][aria-orientation="vertical"] {
+  width: 1px;
+}
+.studio-workspace [data-separator][aria-orientation="horizontal"] {
+  height: 1px;
+}
+.studio-workspace [data-separator]:hover,
+.studio-workspace [data-separator][data-resizing] {
+  background: var(--foreground);
+}
+.studio-workspace [data-drop-indicator] {
+  background: color-mix(in oklab, var(--foreground) 12%, transparent);
+  outline: 2px solid var(--foreground);
+  outline-offset: -2px;
+  pointer-events: none;
+}
+[data-drag-preview] {
+  padding: 0.25rem 0.75rem;
+  font-size: 0.8125rem;
+  background: var(--foreground);
+  color: var(--background);
+  border-radius: 0.25rem;
+}

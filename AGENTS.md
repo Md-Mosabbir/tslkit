@@ -7,13 +7,19 @@ tslkit is a shadcn-style registry of three.js components written in TSL, plus a 
 
 - `registry/` holds the components. This is the code users copy, so keep it free of site code.
   - `lib/`: shared helpers (`builder`, `color`, `merger`, `kit-material`).
-  - `props/`, `characters/`, `items/`, `landmarks/`, `vehicles/`: one component per file or small group of files.
+  - `lib/folio.ts`: Bruno Simon's random, perlin, wind and shading, shared by `nature/` and `fx/`.
+  - `scenes/`, `nature/`, `fx/`, `props/`, `characters/`, `items/`, `landmarks/`, `vehicles/`: one component per file
+    or small group of files.
   - `manifest.ts`: the list of every component (name, category, files, exports, requires, runnable usage, credit).
 - `scripts/build-registry.ts` turns the manifest into `public/r/*.json` (shadcn registry items), `public/llms.txt` and
   `src/generated/modules.ts`. It runs before `dev`, `build`, `lint` and `typecheck`, and fails if a file imports
   something its item does not ship.
 - `src/lib/previews.ts`: how the site shows each component (and its variants).
-- `src/components/studio/`: the site UI. shadcn/ui components live in `src/components/ui/`.
+- `src/lib/shader-graph.ts`: the shader editor's node catalogue and its two compilers (live material, TSL source).
+  Graphs are plain JSON (`{ nodes, edges }`), so an agent can write one and paste it in.
+- `src/components/studio/`: the site UI, a `Workspace` of dockable panels (react-resizable-panels). shadcn/ui
+  components live in `src/components/ui/`.
+- `cli/`: the `tslkit` npm package (`add`, `list`, `push`). No dependencies.
 
 ## Rules for registry code
 
@@ -28,7 +34,8 @@ tslkit is a shadcn-style registry of three.js components written in TSL, plus a 
 1. Write it under `registry/<category>/<name>.ts`.
 2. Add an entry to `ITEMS` in `registry/manifest.ts`. `usage` must run as written in the playground: `scene` and
    `onFrame((t, dt) => ...)` are in scope, and imports use `@/tslkit/<path>`.
-3. Add a preview to `PREVIEWS` in `src/lib/previews.ts`.
+3. Optionally add a preview to `PREVIEWS` in `src/lib/previews.ts` (for variants or animation); without one the site
+   runs the `usage` snippet. `npx tslkit push <file>` does steps 1 and 2 for you.
 4. Run `npm run typecheck && npm run lint && npm run build`.
 
 ## Commands

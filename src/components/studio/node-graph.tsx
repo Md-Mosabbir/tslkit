@@ -1,7 +1,7 @@
 "use client";
 
 import "@xyflow/react/dist/style.css";
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
 import {
   Background,
   Controls,
@@ -12,6 +12,8 @@ import {
   type Edge,
   type Node,
   type NodeProps,
+  useEdgesState,
+  useNodesState,
 } from "@xyflow/react";
 import type { Graph, GraphNode } from "@/lib/node-graph";
 import { cn } from "@/lib/utils";
@@ -40,7 +42,7 @@ function TslNode({ data }: NodeProps<Node<GraphNode>>) {
 const nodeTypes = { tsl: TslNode };
 
 export default function NodeGraph({ graph }: { graph: Graph }) {
-  const { nodes, edges } = useMemo(() => {
+  const laidOut = useMemo(() => {
     const rows = new Map<number, number>();
     const nodes: Node<GraphNode>[] = graph.nodes.map((n) => {
       const r = rows.get(n.depth) ?? 0;
@@ -50,8 +52,8 @@ export default function NodeGraph({ graph }: { graph: Graph }) {
         type: "tsl",
         position: { x: -n.depth * COL, y: r * ROW },
         data: n,
-        draggable: true,
         connectable: false,
+        deletable: false,
       };
     });
     const edges: Edge[] = graph.edges.map((e) => ({
@@ -64,8 +66,15 @@ export default function NodeGraph({ graph }: { graph: Graph }) {
     }));
     return { nodes, edges };
   }, [graph]);
+  // Held in state so nodes can be dragged around (xyflow applies the moves).
+  const [nodes, setNodes, onNodesChange] = useNodesState<Node<GraphNode>>(laidOut.nodes);
+  const [edges, setEdges, onEdgesChange] = useEdgesState<Edge>(laidOut.edges);
+  useEffect(() => {
+    setNodes(laidOut.nodes);
+    setEdges(laidOut.edges);
+  }, [laidOut, setNodes, setEdges]);
 
-  if (!graph.nodes.length) {
+  if (!laidOut.nodes.length) {
     return (
       <div className="flex h-full items-center justify-center p-6 text-center text-sm text-muted-foreground">
         This object uses plain materials, so there is no node graph to show. Props, the jeep and anything built with
@@ -79,11 +88,14 @@ export default function NodeGraph({ graph }: { graph: Graph }) {
       nodes={nodes}
       edges={edges}
       nodeTypes={nodeTypes}
+      onNodesChange={onNodesChange}
+      onEdgesChange={onEdgesChange}
       fitView
       fitViewOptions={{ padding: 0.15 }}
       minZoom={0.1}
       proOptions={{ hideAttribution: true }}
       nodesConnectable={false}
+      deleteKeyCode={null}
       forceColorMode="light"
     >
       <Background gap={24} size={1} />

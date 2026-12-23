@@ -2,7 +2,7 @@
 
 ## Frameslice
 
-Every component so far comes from Frameslice (https://github.com/Md-Mosabbir/frameslice), MIT, by the same author:
+Most components come from Frameslice (https://github.com/Md-Mosabbir/frameslice), MIT, by the same author:
 the hill-road prop kit (`registry/props/`, `registry/lib/builder.ts`), Beacon Island's bots, Clinker, items, gems and
 landmarks, and the jeep body.
 
@@ -16,7 +16,19 @@ Source: https://github.com/brunosimon/folio-2025 (MIT).
 - The bench, bricks, crates, bowling set, cones, outhouse, lanterns and cookie stand in `registry/props/` are original
   shapes inspired by the objects in his world; no geometry was copied.
 
-Components ported directly from his code (foliage, grass, water, roads) will be listed here as they are added.
+Ported from his code (through Frameslice's ports, which keep his formulas and constants):
+
+- `registry/lib/folio.ts`: his seeded random (Alea, as in seedrandom), his perlin texture (Noises.js), his wind
+  (Wind.js) and his default material's shading (Materials.js / Lighting.js).
+- `registry/nature/trees.ts` and `registry/nature/folio-data.ts`: his leaf balls, foliage SDF, leaf colours, flowers,
+  and his oak, birch and cherry trunk models and leaf positions, decoded from his glTF files (Trees.js, Foliage.js,
+  Bushes.js, Flowers.js).
+- `registry/nature/grass.ts`: his grass (Grass.js).
+- `registry/nature/water.ts`: his water surface ripples and shore line (WaterSurface.js).
+- `registry/fx/lightning.ts`: his lightning strikes (Lightnings.js, Geometries/LineGeometry.js).
+- `registry/fx/rain.ts`: his rain and snow lines (RainLines.js).
+- `registry/fx/fireflies.ts`: his fireflies (PoleLights.js, Materials.js).
+- `registry/fx/boost-trail.ts`: his boost trails (Trails.js).
 
 ```
 MIT License

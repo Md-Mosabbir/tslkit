@@ -51,6 +51,21 @@ import {
   makeSignpost,
 } from "@registry/landmarks/island";
 import { makeJeep } from "@registry/vehicles/jeep";
+import { folioMaterial, folioLight, sharedWind } from "@registry/lib/folio";
+import { paintText } from "@registry/lib/paint";
+import { makeBush, makeFlowers, makeTree, type TreeKind } from "@registry/nature/trees";
+import { makeGrass } from "@registry/nature/grass";
+import { makePond } from "@registry/nature/water";
+import { Lightning } from "@registry/fx/lightning";
+import { Rain } from "@registry/fx/rain";
+import { makeFireflies } from "@registry/fx/fireflies";
+import { BoostTrail } from "@registry/fx/boost-trail";
+import { makeRoad } from "@registry/props/road";
+import { makeBillboard } from "@registry/props/billboard";
+import { makeBanner } from "@registry/props/banner";
+import { makeMeadow } from "@registry/scenes/meadow";
+import { PlaneGeometry, TorusKnotGeometry } from "three/webgpu";
+import { color } from "three/tsl";
 
 export interface Preview {
   object: Object3D;
@@ -68,6 +83,17 @@ function kit(geo: BufferGeometry, opts?: KitMaterialOptions): Preview {
   m.castShadow = m.receiveShadow = true;
   return { object: m };
 }
+
+/** Adds an invisible box so the camera frames effects whose meshes have no useful bounds. */
+function bounds(g: Group, w: number, h: number, d = w): Group {
+  const box = new Mesh(new BoxGeometry(w, h, d));
+  box.position.y = h / 2;
+  box.visible = false;
+  g.add(box);
+  return g;
+}
+
+const windy = (object: Object3D): Preview => ({ object, update: (_t, dt) => sharedWind.update(dt) });
 
 const SEEDS = ["1", "2", "3", "4", "5"] as const;
 
@@ -243,6 +269,103 @@ export const PREVIEWS: Record<string, PreviewDef> = {
     make: () => {
       const j = makeJeep();
       return { object: j.root, update: (t) => j.roll(t * 3) };
+    },
+  },
+  folio: {
+    make: () => {
+      const mesh = new Mesh(new TorusKnotGeometry(0.8, 0.28, 160, 24), folioMaterial({ colorNode: color("#d8cf3b") }));
+      mesh.position.y = 1.2;
+      return {
+        object: mesh,
+        update: (t) => folioLight.direction.value.set(Math.cos(t * 0.5), 0.8, Math.sin(t * 0.5)).normalize(),
+      };
+    },
+  },
+  paint: {
+    make: () => {
+      const map = paintText(["HELLO", "world"], { background: "#ffc32e", border: "#222222" });
+      const sign = new Mesh(new PlaneGeometry(4, 2), new MeshStandardNodeMaterial({ map }));
+      sign.position.y = 1.5;
+      return { object: sign };
+    },
+  },
+  trees: {
+    variants: ["oak", "birch", "cherry", "bush", "flowers"],
+    make: (v) => {
+      if (v === "bush") return windy(makeBush(3, 2.2));
+      if (v === "flowers") return windy(makeFlowers(50, 1.6));
+      return windy(makeTree(v as TreeKind));
+    },
+  },
+  grass: { make: () => windy(makeGrass({ size: 8 })) },
+  water: { make: () => ({ object: makePond({ radius: 4 }).mesh }) },
+  lightning: {
+    make: () => {
+      const storm = new Lightning({ odds: 0.45, radius: 4 });
+      storm.strike(0, 0, 0);
+      return { object: bounds(new Group().add(storm.group), 10, 16), update: (_t, dt) => storm.update(dt) };
+    },
+  },
+  rain: {
+    variants: ["rain", "storm", "snow"],
+    make: (v) => {
+      const rain = new Rain({ size: 14, count: 3000 });
+      rain.elevation.value = 8;
+      if (v === "storm") rain.set(1, 0, 1);
+      else if (v === "snow") rain.set(0, 1, 0.2);
+      else rain.set(0.7, 0, 0.3);
+      return { object: bounds(new Group().add(rain.mesh), 14, 8), update: (_t, dt) => rain.update(dt) };
+    },
+  },
+  fireflies: {
+    make: () => {
+      const ff = makeFireflies({ count: 60, span: 6, size: 0.05 });
+      return { object: bounds(new Group().add(ff.mesh), 6, 2.4) };
+    },
+  },
+  "boost-trail": {
+    make: () => {
+      const trails = [new BoostTrail(), new BoostTrail()];
+      const g = bounds(new Group().add(...trails.map((t) => t.mesh)), 7, 2.5);
+      return {
+        object: g,
+        update: (t, dt) => {
+          trails.forEach((tr, i) => {
+            const a = t * 1.4 + i * 0.25;
+            tr.position.set(Math.cos(a) * 3, 1 + Math.sin(t * 3 + i) * 0.3, Math.sin(a) * 3);
+            tr.update(dt);
+          });
+        },
+      };
+    },
+  },
+  road: {
+    make: () => ({
+      object: makeRoad([
+        [-16, 0, 0],
+        [-5, 0, 4],
+        [5, 0, -4],
+        [16, 0, 0],
+      ]),
+    }),
+  },
+  billboard: { make: () => ({ object: makeBillboard(["tslkit", "copy · paste · 3D"]).group }) },
+  banner: {
+    variants: ["red", "blue", "gold"],
+    make: (v) => {
+      const bg = v === "blue" ? "#3b4cc0" : v === "gold" ? "#ffc32e" : "#d8352a";
+      return {
+        object: makeBanner(v === "gold" ? "FINISH" : "START", {
+          background: bg,
+          ink: v === "gold" ? "#222222" : "#fbf7ef",
+        }).group,
+      };
+    },
+  },
+  meadow: {
+    make: () => {
+      const m = makeMeadow();
+      return { object: m.group, update: (_t, dt) => m.update(dt) };
     },
   },
 };

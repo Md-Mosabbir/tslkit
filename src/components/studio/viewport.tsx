@@ -76,7 +76,8 @@ function frame(stage: Stage, obj: Object3D) {
   stage.sun.target.position.copy(centre);
   stage.sun.shadow.camera.updateProjectionMatrix();
   stage.ground.scale.setScalar(Math.max(8, r * 6));
-  stage.ground.position.y = box.min.y - 0.001;
+  // Far enough below flat things (roads, water) that the floor never z-fights with them.
+  stage.ground.position.y = box.min.y - Math.max(0.002, r * 0.004);
 }
 
 /** Builds the renderer, scene and controls in `el`. Returns the stage and its teardown. */
