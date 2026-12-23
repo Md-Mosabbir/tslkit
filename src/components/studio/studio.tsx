@@ -33,6 +33,7 @@ import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Switch } from "@/components/ui/switch";
 import { cn } from "@/lib/utils";
+import { Logo } from "@/components/logo";
 import { PREVIEWS, type Preview } from "@/lib/previews";
 import { readGraph } from "@/lib/node-graph";
 import { run } from "@/lib/runtime";
@@ -701,10 +702,10 @@ export default function Studio({ initial }: { initial: string }) {
 
   return (
     <Ctx.Provider value={state}>
-      <div className="grid h-dvh grid-cols-[minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)] overflow-hidden">
+      <div data-studio className="grid h-dvh grid-cols-[minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)] overflow-hidden">
         <header className="flex h-11 items-center gap-2 border-b px-3">
-          <Link href="/" className="text-lg font-semibold tracking-tight">
-            tslkit
+          <Link href="/" aria-label="tslkit home">
+            <Logo />
           </Link>
           <span className="hidden text-sm text-muted-foreground md:inline">3D components in TSL, ready to copy</span>
           <nav className="ml-auto flex items-center gap-0.5 text-sm">

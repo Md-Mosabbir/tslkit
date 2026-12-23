@@ -201,7 +201,7 @@ function addToCheckout(repo, src, o) {
     description: ${q(o.description)},
     files: [${q(`${o.category}/${o.name}.ts`)}],
     exports: [${o.exports.map(q).join(", ")}],${requires.size ? `\n    requires: [${[...requires].map(q).join(", ")}],` : ""}
-    usage: \`${o.usage.replace(/`/g, "\\`").replace(/\$\{/g, "\\${")}\`,
+    usage: \`${o.usage.replace(/\\/g, "\\\\").replace(/`/g, "\\`").replace(/\$\{/g, "\\${")}\`,
     credit: ${q(o.credit)},
   },
 `;
