@@ -9,6 +9,7 @@ import {
   Fog,
   HemisphereLight,
   Mesh,
+  MeshBasicNodeMaterial,
   MeshStandardNodeMaterial,
   PCFSoftShadowMap,
   PerspectiveCamera,
@@ -56,15 +57,19 @@ async function canDraw(): Promise<boolean> {
   return !!document.createElement("canvas").getContext("webgl2");
 }
 
-function frame(stage: Stage, obj: Object3D) {
-  const box = new Box3().setFromObject(obj);
+function frame(stage: Stage, obj: Object3D, view?: Preview["view"]) {
+  const box = new Box3();
+  if (view) {
+    const [w, h, d] = view.size;
+    box.set(new Vector3(-w / 2, 0, -d / 2), new Vector3(w / 2, h, d / 2));
+  } else box.setFromObject(obj);
   if (box.isEmpty()) return;
   const size = box.getSize(new Vector3());
   const centre = box.getCenter(new Vector3());
   const r = Math.max(size.x, size.y, size.z) * 0.5 || 1;
   const d = (r / Math.sin((stage.camera.fov * Math.PI) / 360)) * 1.05;
   stage.controls.target.copy(centre);
-  stage.camera.position.copy(centre).add(new Vector3(0.75, 0.45, 1).normalize().multiplyScalar(d));
+  stage.camera.position.copy(centre).add(new Vector3(...(view?.from ?? [0.75, 0.45, 1])).normalize().multiplyScalar(d));
   stage.camera.near = d / 100;
   stage.camera.far = d * 20;
   stage.camera.updateProjectionMatrix();
@@ -183,10 +188,12 @@ export default function Viewport({ preview, night, spin, frameKey }: ViewportPro
     s.update = preview?.update;
     if (s.holder) {
       s.holder.traverse((o) => {
-        if ((o as Mesh).isMesh) (o as Mesh).castShadow = (o as Mesh).receiveShadow = true;
+        // Unlit things are light, smoke and lines: no shadow.
+        if ((o as Mesh).isMesh && !((o as Mesh).material instanceof MeshBasicNodeMaterial))
+          (o as Mesh).castShadow = (o as Mesh).receiveShadow = true;
       });
       s.scene.add(s.holder);
-      frame(s, s.holder);
+      frame(s, s.holder, preview?.view);
     }
   }, [preview, frameKey, ready]);
 

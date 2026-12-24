@@ -4,18 +4,20 @@ Copy-paste 3D components for three.js, written in TSL for `WebGPURenderer` (with
 source, not a package: add a component and its files land in your project for you to change.
 
 The first set comes from [Frameslice](https://github.com/Md-Mosabbir/frameslice), its game Beacon Island, and Frameslice's
-ports of Bruno Simon's [folio-2025](https://github.com/brunosimon/folio-2025) (MIT):
+ports of Bruno Simon's [folio-2025](https://github.com/brunosimon/folio-2025) (MIT). The newer ones come from the game
+[Jeep World](https://jeep-world.vercel.app):
 
 - **Scenes**: a meadow template with grass, a pond, trees, a road, a board, a banner and fireflies.
 - **Nature**: Bruno Simon's oak, birch and cherry trees, bushes, flowers, grass and water.
-- **Effects**: his lightning, rain and snow, fireflies and boost trails.
-
-- **Props** (29): a road, a roadside board, a banner flag, basalt columns, boulders, fences, logs, a campsite, lamp posts, standing stones, a windmill and a wind
-  turbine whose sails turn on the GPU, flower patches, glowing flowers, a lighthouse, a jump ramp, a speed-camera gantry
-  and more.
+- **Effects**: his lightning, rain and snow, fireflies and boost trails; a tornado under its own storm cloud,
+  explosions and fireworks, fallen leaves, wind lines and a contact shadow.
+- **Props** (36): a road, a roadside board, a banner flag, basalt columns, boulders, fences, logs, a campsite, lamp posts, standing stones, a windmill and a wind
+  turbine whose sails turn on the GPU, flower patches, glowing flowers, a lighthouse, a jump ramp, a speed-camera gantry,
+  a barn and silos, a wind pump, a hot-air balloon, a power line, explosives and more.
 - **Characters**: Pip, Lumen, Moss, Tock and Kettle, plus the Clinker furnace bot, all with mood animations.
 - **Items**: quest items and gem clusters.
-- **Landmarks**: Beacon Island's lighthouse, dock, garden, pond, chime frame, ruins and signpost.
+- **Landmarks**: Beacon Island's lighthouse, dock, garden, pond, chime frame, ruins and signpost; seven big wonders and nineteen
+  hand-laid grounds.
 - **Vehicles**: the Frameslice jeep.
 
 ## Add a component

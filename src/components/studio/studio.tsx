@@ -576,13 +576,15 @@ export default function Studio({ initial }: { initial: string }) {
   const runCode = useCallback(
     (src?: string) => {
       try {
-        setRan(run(src ?? code));
+        const source = src ?? code;
+        // The item's own example is shown from where its preview is.
+        setRan({ ...run(source), view: source.trim() === item.usage.trim() ? builtIn?.view : undefined });
         setError(null);
       } catch (e) {
         setError(e instanceof Error ? e.message : String(e));
       }
     },
-    [code],
+    [code, item.usage, builtIn],
   );
 
   const setGraph = useCallback((g: ShaderGraph) => {

@@ -6,6 +6,11 @@ Most components come from Frameslice (https://github.com/Md-Mosabbir/frameslice)
 the hill-road prop kit (`registry/props/`, `registry/lib/builder.ts`), Beacon Island's bots, Clinker, items, gems and
 landmarks, and the jeep body.
 
+## Jeep World
+
+The tornado, explosion, leaves, wind lines, contact shadow, farm, balloon, wonders, grounds and the other components that
+say so in their credit come from the game Jeep World (https://github.com/Md-Mosabbir/jeep-world), by the same author.
+
 ## folio-2025 by Bruno Simon
 
 Source: https://github.com/brunosimon/folio-2025 (MIT).
@@ -29,6 +34,11 @@ Ported from his code (through Frameslice's ports, which keep his formulas and co
 - `registry/fx/rain.ts`: his rain and snow lines (RainLines.js).
 - `registry/fx/fireflies.ts`: his fireflies (PoleLights.js, Materials.js).
 - `registry/fx/boost-trail.ts`: his boost trails (Trails.js).
+- `registry/fx/tornado.ts` and `registry/fx/tornado-shape.ts`: the look of his tornado's funnel (VisualTornado.js). The
+  torn dust in `registry/fx/tornado-smoke.ts` follows the beam of his altar (AltarArea.js).
+- `registry/fx/explosion.ts`: his ball of fire and its shader (Fireballs.js).
+- `registry/fx/leaves.ts`: the behaviour of his leaves (Leaves.js).
+- `registry/fx/wind-lines.ts`: his wind lines (WindLines.js, WindLineGeometry.js).
 
 ```
 MIT License
@@ -53,3 +63,16 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
+
+## Too Close
+
+Source: https://github.com/spawnite/arcade/tree/main/too-close (code under MIT No Attribution, which asks for no credit;
+given anyway). No model, texture or sound of it is used. The outlines of the barn, silo, grain bin, wind pump, bale and
+power poles (`registry/props/`), the contact shadow, and some ideas of the tornado (it leans the way it goes, farm things
+fly round in it, a ring of strokes on the ground, a cloud that comes down round it in steps) follow its code, rebuilt in
+our own shapes and flat colours.
+
+## three.js example: tornado
+
+The swirl of dust on the ground in `registry/fx/tornado-smoke.ts` follows the floor of three.js's
+`examples/webgpu_tsl_vfx_tornado.html` (MIT, © three.js authors).

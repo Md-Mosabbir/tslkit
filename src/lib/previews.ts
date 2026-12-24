@@ -64,12 +64,31 @@ import { makeRoad } from "@registry/props/road";
 import { makeBillboard } from "@registry/props/billboard";
 import { makeBanner } from "@registry/props/banner";
 import { makeMeadow } from "@registry/scenes/meadow";
-import { PlaneGeometry, TorusKnotGeometry } from "three/webgpu";
+import { blueprintGeometry, block, post } from "@registry/lib/blueprint";
+import { softMaterial, type SoftMaterialOptions } from "@registry/lib/soft-material";
+import { Tornado } from "@registry/fx/tornado";
+import { Explosions } from "@registry/fx/explosion";
+import { Leaves, LEAVES } from "@registry/fx/leaves";
+import { WindLines } from "@registry/fx/wind-lines";
+import { makeContactShadow } from "@registry/fx/contact-shadow";
+import { growthGeometry, GROWTH_KINDS, type GrowthKind } from "@registry/nature/growths";
+import { farmGeometry, FARM_KINDS, type FarmKind } from "@registry/props/farm";
+import { baleGeometry, baleStackGeometry } from "@registry/props/round-bale";
+import { windPumpGeometry, WIND_PUMP_HUB } from "@registry/props/wind-pump";
+import { explosiveGeometry, EXPLOSIVE_KINDS, type ExplosiveKind } from "@registry/props/explosives";
+import { bowlingBallGeometry, footballGeometry, pinGeometry } from "@registry/props/balls";
+import { makeBalloon } from "@registry/props/balloon";
+import { makePowerLine } from "@registry/props/power-line";
+import { wonderGeometry, WONDER_KINDS, type WonderKind } from "@registry/landmarks/wonders";
+import { groundGeometry, GROUND_KINDS, type GroundKind } from "@registry/landmarks/grounds";
+import { Box3, PlaneGeometry, TorusKnotGeometry } from "three/webgpu";
 import { color } from "three/tsl";
 
 export interface Preview {
   object: Object3D;
   update?: (t: number, dt: number) => void;
+  /** What the camera shows, when that is not all of the object: a width, height and depth on the ground, and where from. */
+  view?: { size: readonly [number, number, number]; from: readonly [number, number, number] };
 }
 
 export interface PreviewDef {
@@ -80,6 +99,12 @@ export interface PreviewDef {
 
 function kit(geo: BufferGeometry, opts?: KitMaterialOptions): Preview {
   const m = new Mesh(geo, kitMaterial(opts));
+  m.castShadow = m.receiveShadow = true;
+  return { object: m };
+}
+
+function soft(geo: BufferGeometry, opts?: SoftMaterialOptions): Preview {
+  const m = new Mesh(geo, softMaterial(opts));
   m.castShadow = m.receiveShadow = true;
   return { object: m };
 }
@@ -323,6 +348,140 @@ export const PREVIEWS: Record<string, PreviewDef> = {
       return { object: bounds(new Group().add(ff.mesh), 6, 2.4) };
     },
   },
+  blueprint: {
+    make: () =>
+      soft(
+        blueprintGeometry([
+          post(0, 0, 4, 1.4, 1.1, 0xb3a898, 14, 0, { skin: "stone" }),
+          post(0, 0, 1.8, 1.7, 0.05, 0xd8352a, 14, 4, { skin: "tiles" }),
+          block(0, 0.9, 1.25, 0.9, 1.8, 0.4, 0x9a6b45, { skin: "planks" }),
+        ]),
+      ),
+  },
+  tornado: {
+    variants: ["red", "teal", "gold", "no cloud"],
+    make: (v) => {
+      const color = { teal: 0x35ffc4, gold: 0xffc22e }[v] ?? 0xff544d;
+      const tornado = new Tornado({ size: 0.12, color, cloud: v !== "no cloud" });
+      tornado.strength = 1;
+      return {
+        object: new Group().add(tornado.group),
+        view: { size: [9, 9, 9], from: [0.75, 0.03, 1] },
+        update: (t, dt) => {
+          tornado.group.position.set(Math.sin(t * 0.3) * 1.2, 0, Math.cos(t * 0.23) * 1.2);
+          tornado.update(dt);
+        },
+      };
+    },
+  },
+  explosion: {
+    variants: ["blast", "fireworks"],
+    make: (v) => {
+      const boom = new Explosions();
+      const sets = [
+        [0xff5d8f, 0xffd166, 0xffffff],
+        [0x6ee7b7, 0x7fd4ff, 0xffffff],
+        [0xc792ea, 0xffb04a, 0xffffff],
+      ];
+      let next = 0;
+      let n = 0;
+      return {
+        object: new Group().add(boom.group),
+        view: { size: [9, 8, 9], from: [0.75, 0.45, 1] },
+        update: (t, dt) => {
+          if (t >= next) {
+            next = t + (v === "blast" ? 2.6 : 0.8);
+            if (v === "blast") boom.blast(0, 1.2, 0, 5, 0);
+            else boom.firework(Math.sin(n * 2.4) * 3, 5 + (n % 2), Math.cos(n * 2.4) * 3, sets[n % 3]);
+            n++;
+          }
+          boom.update(dt);
+        },
+      };
+    },
+  },
+  leaves: {
+    variants: ["autumn", "petals", "glow", "straw", "ash"],
+    make: (v) => {
+      const leaves = new Leaves({ count: 600, span: 12, colours: LEAVES[v as keyof typeof LEAVES] });
+      let next = 1.5;
+      return {
+        object: new Group().add(leaves.mesh),
+        view: { size: [8, 2.5, 8], from: [0.75, 0.45, 1] },
+        update: (t, dt) => {
+          if (t > next) {
+            next = t + 5;
+            leaves.blow(0, 0, 4);
+          }
+          leaves.update(dt, { x: 1, z: 0, strength: 0.8 });
+        },
+      };
+    },
+  },
+  "wind-lines": {
+    make: () => {
+      const wind = new WindLines({ around: 4 });
+      return {
+        object: new Group().add(wind.mesh),
+        view: { size: [12, 5, 12], from: [0.75, 0.45, 1] },
+        update: (_t, dt) => wind.update(dt, 0.8),
+      };
+    },
+  },
+  "contact-shadow": {
+    make: () => {
+      const jeep = makeJeep();
+      const shadow = makeContactShadow({
+        width: 1.8,
+        length: 2.4,
+        wheels: [
+          [-0.84, 0.84],
+          [0.84, 0.84],
+          [-0.84, -0.84],
+          [0.84, -0.84],
+        ],
+      });
+      // This jeep's nose is along +x.
+      shadow.mesh.rotation.y = Math.PI / 2;
+      shadow.mesh.position.y = new Box3().setFromObject(jeep.root).min.y + 0.02;
+      return { object: new Group().add(jeep.root, shadow.mesh) };
+    },
+  },
+  growths: { variants: GROWTH_KINDS, make: (v) => soft(growthGeometry(v as GrowthKind)) },
+  farm: { variants: FARM_KINDS, make: (v) => soft(farmGeometry(v as FarmKind)) },
+  "round-bale": {
+    variants: ["stack", "one"],
+    make: (v) => soft(v === "one" ? baleGeometry() : baleStackGeometry()),
+  },
+  "wind-pump": { make: () => soft(windPumpGeometry(), { hub: WIND_PUMP_HUB, spinRate: 1.2 }) },
+  explosives: { variants: EXPLOSIVE_KINDS, make: (v) => soft(explosiveGeometry(v as ExplosiveKind)) },
+  balls: {
+    variants: ["football", "bowling ball", "pin"],
+    make: (v) => {
+      if (v === "pin") return soft(pinGeometry(2), { skins: false });
+      const ball = soft(v === "football" ? footballGeometry() : bowlingBallGeometry(), { skins: false }).object;
+      ball.position.y = 1;
+      return { object: new Group().add(ball) };
+    },
+  },
+  balloon: {
+    make: () => {
+      const b = makeBalloon("HELLO");
+      b.group.position.y = 11;
+      return { object: new Group().add(b.group), update: b.update };
+    },
+  },
+  "power-line": {
+    make: () => ({
+      object: makePowerLine([
+        [-24, 0, 0],
+        [0, 0, 4],
+        [24, 0, 0],
+      ]),
+    }),
+  },
+  wonders: { variants: WONDER_KINDS, make: (v) => soft(wonderGeometry(v as WonderKind)) },
+  grounds: { variants: GROUND_KINDS, make: (v) => soft(groundGeometry(v as GroundKind)) },
   "boost-trail": {
     make: () => {
       const trails = [new BoostTrail(), new BoostTrail()];

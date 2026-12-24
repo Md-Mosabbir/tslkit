@@ -32,6 +32,7 @@ import {
   If,
   float,
   frontFacing,
+  luminance,
   max,
   mix,
   normalWorld,
@@ -177,6 +178,10 @@ export interface FolioMaterialParams {
   /** World height of the ground under the object, for the light bounce. Default 0. */
   groundY?: Node<"float">;
   lightBounce?: boolean;
+  /** 0..1: how much of the colour shines by itself, unlit. */
+  glowNode?: Node<"float">;
+  /** How bright a glowing face is, whatever its colour (default 1.5). */
+  glowGain?: number;
   doubleSided?: boolean;
 }
 
@@ -214,6 +219,9 @@ export function folioMaterial(p: FolioMaterialParams): MeshLambertNodeMaterial {
     const core = n.dot(L.direction).smoothstep(1, -0.25);
     const drop = caught.oneMinus();
     out.assign(mix(out, base.mul(L.shadowColor), max(core, drop, p.shadowNode ?? float(0)).clamp(0, 1)));
+    // Divided by its brightness, so red shines as much as yellow.
+    if (p.glowNode)
+      out.assign(mix(out, base.div(luminance(base).max(0.35)).mul(p.glowGain ?? 1.5), p.glowNode.clamp(0, 1)));
     alpha.lessThan(0.1).discard();
     return vec4(out, 1);
   })() as unknown as Node<"vec4">;

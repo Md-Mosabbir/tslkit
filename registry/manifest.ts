@@ -48,6 +48,9 @@ const FRAMESLICE = "Frameslice hill-road scene (Md Mosabbir Hossain Khan, MIT)."
 const ISLAND = "Frameslice Beacon Island (Md Mosabbir Hossain Khan, MIT).";
 const BRUNO = (what: string) =>
   `Bruno Simon's folio-2025 (MIT, © Bruno Simon), ${what}, as ported in Frameslice (MIT). See THIRD_PARTY_NOTICES.md.`;
+const JEEP = (more = "") => `Jeep World (Md Mosabbir Hossain Khan, MIT).${more && ` ${more}`}`;
+const NEAR = "After Too Close (MIT-0, spawnite/arcade); no model of it is used. See THIRD_PARTY_NOTICES.md.";
+const FOLIO = (what: string) => `After ${what} in Bruno Simon's folio-2025 (MIT). See THIRD_PARTY_NOTICES.md.`;
 const ORIGINAL = "tslkit (MIT).";
 const FOLIO_INSPIRED = "Frameslice (MIT). Inspired by the objects in Bruno Simon's folio-2025; no geometry was copied.";
 
@@ -609,6 +612,290 @@ const meadow = makeMeadow({ sign: ["my island", "est. 2026"] });
 scene.add(meadow.group);
 onFrame((t, dt) => meadow.update(dt));`,
     credit: BRUNO("the grass, trees, water and fireflies") + " Layout original to tslkit.",
+  },
+  {
+    name: "blueprint",
+    title: "Blueprint",
+    category: "lib",
+    description:
+      "Buildings as plain data: boxes, drums and balls with a colour and a skin (stone, planks, plaster, tiles, rock, tin, ice, earth, marble, raked sand) become one smooth mesh with rounded, worn edges.",
+    files: [
+      "lib/blueprint.ts",
+      "lib/soft-builder.ts",
+      "lib/soft-material.ts",
+      "lib/soften.ts",
+      "lib/skins.ts",
+      "lib/hash.ts",
+    ],
+    exports: ["blueprintGeometry", "SoftBuilder", "softMaterial", "skinned"],
+    requires: ["builder", "folio", "kit-material"],
+    usage: `import { Mesh } from "three/webgpu";
+import { blueprintGeometry, block, post } from "@/tslkit/lib/blueprint";
+import { softMaterial } from "@/tslkit/lib/soft-material";
+
+const tower = blueprintGeometry([
+  post(0, 0, 4, 1.4, 1.1, 0xb3a898, 14, 0, { skin: "stone" }),
+  post(0, 0, 1.8, 1.7, 0.05, 0xd8352a, 14, 4, { skin: "tiles" }),
+  block(0, 0.9, 1.25, 0.9, 1.8, 0.4, 0x9a6b45, { skin: "planks" }),
+]);
+scene.add(new Mesh(tower, softMaterial()));`,
+    credit: JEEP("The material's light is Bruno Simon's (folio-2025, MIT)."),
+  },
+  {
+    name: "tornado",
+    title: "Tornado",
+    category: "fx",
+    description:
+      "A tornado under its own storm cloud: a twisted, glowing funnel, torn dust, a wide turning cloud, lightning, embers and farm things flying round. Move it and it leans the way it goes.",
+    files: ["fx/tornado.ts", "fx/tornado-shape.ts", "fx/tornado-smoke.ts", "fx/tornado-bolts.ts", "fx/tornado-loot.ts"],
+    exports: ["Tornado"],
+    requires: ["blueprint", "folio", "round-bale"],
+    usage: `import { Tornado } from "@/tslkit/fx/tornado";
+
+const tornado = new Tornado({ size: 0.12, color: 0xff544d });
+scene.add(tornado.group);
+onFrame((t, dt) => {
+  tornado.group.position.set(Math.sin(t * 0.3) * 1.5, 0, Math.cos(t * 0.2) * 1.5);
+  tornado.update(dt);
+});`,
+    credit: JEEP(
+      "The funnel and dust are after Bruno Simon's folio-2025 (MIT), the ground swirl after three.js's tornado example (MIT), the cloud, ring and flying things after Too Close (MIT-0). See THIRD_PARTY_NOTICES.md.",
+    ),
+  },
+  {
+    name: "explosion",
+    title: "Explosion",
+    category: "fx",
+    description:
+      "A ball of fire that swells and is eaten away by noise, with splinters, and bursts of firework stars. Ten fires and 420 sparks in two draw calls.",
+    files: ["fx/explosion.ts"],
+    exports: ["Explosions"],
+    requires: ["folio", "builder"],
+    usage: `import { Explosions } from "@/tslkit/fx/explosion";
+
+const boom = new Explosions();
+scene.add(boom.group);
+let next = 0;
+onFrame((t, dt) => {
+  if (t > next) {
+    next = t + 2.5;
+    boom.blast(0, 1, 0, 5);
+    boom.firework(3, 6, 0);
+  }
+  boom.update(dt);
+});`,
+    credit: JEEP(FOLIO("Fireballs.js")),
+  },
+  {
+    name: "leaves",
+    title: "Fallen leaves",
+    category: "fx",
+    description:
+      "Leaves, petals or straw lying on the ground. Wind lifts them, a car or player stirs them up, and blow() throws them.",
+    files: ["fx/leaves.ts"],
+    exports: ["Leaves", "LEAVES"],
+    requires: ["folio", "builder"],
+    usage: `import { Leaves } from "@/tslkit/fx/leaves";
+
+const leaves = new Leaves({ count: 600, span: 14 });
+scene.add(leaves.mesh);
+let next = 2;
+onFrame((t, dt) => {
+  if (t > next) {
+    next = t + 5;
+    leaves.blow(0, 0, 4); // a blast in the middle
+  }
+  leaves.update(dt, { x: 1, z: 0, strength: 0.8 });
+});`,
+    credit: JEEP(FOLIO("Leaves.js")),
+  },
+  {
+    name: "wind-lines",
+    title: "Wind lines",
+    category: "fx",
+    description: "Thin white strokes that run along the wind now and then; some turn a loop. One draw call.",
+    files: ["fx/wind-lines.ts"],
+    exports: ["WindLines"],
+    requires: [],
+    usage: `import { WindLines } from "@/tslkit/fx/wind-lines";
+
+const wind = new WindLines({ around: 5 });
+scene.add(wind.mesh);
+onFrame((t, dt) => wind.update(dt, 0.8, 1, 0));`,
+    credit: JEEP(FOLIO("WindLines.js")),
+  },
+  {
+    name: "contact-shadow",
+    title: "Contact shadow",
+    category: "fx",
+    description:
+      "The soft dark patch under a car, darkest at the tyres. One square, no texture; works without a shadow map.",
+    files: ["fx/contact-shadow.ts"],
+    exports: ["makeContactShadow"],
+    requires: [],
+    usage: `import { makeContactShadow } from "@/tslkit/fx/contact-shadow";
+
+const shadow = makeContactShadow({ wheels: [[-0.85, 1.3], [0.85, 1.3], [-0.85, -1.3], [0.85, -1.3]] });
+shadow.mesh.position.y = 0.03;
+scene.add(shadow.mesh);`,
+    credit: JEEP(NEAR),
+  },
+  {
+    name: "growths",
+    title: "Strange growths",
+    category: "nature",
+    description:
+      "Void coral, a rock needle with a floating light, basalt pipes with embers, a heap of cloud, balanced slabs and a stone lantern.",
+    files: ["nature/growths.ts"],
+    exports: ["growthGeometry", "GROWTH_KINDS"],
+    requires: ["blueprint"],
+    usage: `import { Mesh } from "three/webgpu";
+import { growthGeometry } from "@/tslkit/nature/growths";
+import { softMaterial } from "@/tslkit/lib/soft-material";
+
+scene.add(new Mesh(growthGeometry("voidCoral"), softMaterial()));`,
+    credit: JEEP(),
+  },
+  {
+    name: "farm",
+    title: "Farm buildings",
+    category: "props",
+    description:
+      "A red barn with lit windows, a silo, a grain bin and a washing line, in flat bright colours with planks, tiles and tin.",
+    files: ["props/farm.ts"],
+    exports: ["farmGeometry", "FARM_KINDS"],
+    requires: ["blueprint"],
+    usage: `import { Mesh } from "three/webgpu";
+import { farmGeometry } from "@/tslkit/props/farm";
+import { softMaterial } from "@/tslkit/lib/soft-material";
+
+scene.add(new Mesh(farmGeometry("barn"), softMaterial()));`,
+    credit: JEEP(NEAR),
+  },
+  {
+    name: "round-bale",
+    title: "Round hay bale",
+    category: "props",
+    description: "A round bale that sags where it lies, with wound ends, twine and loose wisps; also a stack of three.",
+    files: ["props/round-bale.ts"],
+    exports: ["baleGeometry", "baleStackGeometry"],
+    requires: ["blueprint"],
+    usage: `import { Mesh } from "three/webgpu";
+import { baleStackGeometry } from "@/tslkit/props/round-bale";
+import { softMaterial } from "@/tslkit/lib/soft-material";
+
+scene.add(new Mesh(baleStackGeometry(), softMaterial()));`,
+    credit: JEEP(NEAR),
+  },
+  {
+    name: "wind-pump",
+    title: "Wind pump",
+    category: "props",
+    description: "A steel farm wind pump with a wheel of twelve sails that turns on the GPU, a red tail and a trough.",
+    files: ["props/wind-pump.ts"],
+    exports: ["windPumpGeometry", "WIND_PUMP_HUB"],
+    requires: ["blueprint"],
+    usage: `import { Mesh } from "three/webgpu";
+import { windPumpGeometry, WIND_PUMP_HUB } from "@/tslkit/props/wind-pump";
+import { softMaterial } from "@/tslkit/lib/soft-material";
+
+scene.add(new Mesh(windPumpGeometry(), softMaterial({ hub: WIND_PUMP_HUB, spinRate: 1.2 })));`,
+    credit: JEEP(NEAR),
+  },
+  {
+    name: "explosives",
+    title: "Explosives",
+    category: "props",
+    description:
+      "A TNT crate, a fuel barrel, a jump mine and a box of fireworks. Set them off with the explosion effect.",
+    files: ["props/explosives.ts"],
+    exports: ["explosiveGeometry", "EXPLOSIVE_KINDS"],
+    requires: ["blueprint"],
+    usage: `import { Mesh } from "three/webgpu";
+import { explosiveGeometry } from "@/tslkit/props/explosives";
+import { softMaterial } from "@/tslkit/lib/soft-material";
+
+scene.add(new Mesh(explosiveGeometry("tnt"), softMaterial()));`,
+    credit: JEEP("The idea of a crate to drive into is from Bruno Simon's folio-2025; no geometry was copied."),
+  },
+  {
+    name: "balls",
+    title: "Football, bowling ball and pin",
+    category: "props",
+    description:
+      "A leather football, a swirly bowling ball with its three holes and a striped pin. The balls have a radius of 1.",
+    files: ["props/balls.ts"],
+    exports: ["footballGeometry", "bowlingBallGeometry", "pinGeometry"],
+    requires: ["blueprint"],
+    usage: `import { Mesh } from "three/webgpu";
+import { footballGeometry } from "@/tslkit/props/balls";
+import { softMaterial } from "@/tslkit/lib/soft-material";
+
+scene.add(new Mesh(footballGeometry(), softMaterial({ skins: false })));`,
+    credit: JEEP(),
+  },
+  {
+    name: "balloon",
+    title: "Hot-air balloon",
+    category: "props",
+    description:
+      "A coral, cream and gold balloon with a basket, a burner and a banner with your own words, swaying in the wind.",
+    files: ["props/balloon.ts"],
+    exports: ["makeBalloon", "balloonGeometry"],
+    requires: ["blueprint", "paint"],
+    usage: `import { makeBalloon } from "@/tslkit/props/balloon";
+
+const balloon = makeBalloon("HELLO", "GOODBYE"); // front and back of the banner
+balloon.group.position.y = 11;
+scene.add(balloon.group);
+onFrame((t) => balloon.update(t));`,
+    credit: JEEP(),
+  },
+  {
+    name: "power-line",
+    title: "Power line",
+    category: "props",
+    description:
+      "Wooden poles with teal insulators and wires hanging between them, along any path you give. Two draw calls.",
+    files: ["props/power-line.ts"],
+    exports: ["makePowerLine"],
+    requires: ["blueprint"],
+    usage: `import { makePowerLine } from "@/tslkit/props/power-line";
+
+scene.add(makePowerLine([[-24, 0, 0], [0, 0, 4], [24, 0, 0]]));`,
+    credit: JEEP(NEAR),
+  },
+  {
+    name: "wonders",
+    title: "Wonders",
+    category: "landmarks",
+    description:
+      "Seven big places: a pod village, a vermilion gate, void spires, a burning gate, a hall on the clouds, a broken bridge and a ruined chapel.",
+    files: ["landmarks/wonders.ts"],
+    exports: ["wonderGeometry", "WONDER_KINDS"],
+    requires: ["blueprint"],
+    usage: `import { Mesh } from "three/webgpu";
+import { wonderGeometry } from "@/tslkit/landmarks/wonders";
+import { softMaterial } from "@/tslkit/lib/soft-material";
+
+scene.add(new Mesh(wonderGeometry("skyGate"), softMaterial()));`,
+    credit: JEEP(),
+  },
+  {
+    name: "grounds",
+    title: "Laid grounds",
+    category: "landmarks",
+    description:
+      "Nineteen floors for places to stand on, laid stone by stone: cobbles, a desert mosaic, raked gravel, basalt columns, a frozen pond, a farmyard and more.",
+    files: ["landmarks/grounds.ts"],
+    exports: ["groundGeometry", "groundHeight", "GROUND_KINDS"],
+    requires: ["blueprint"],
+    usage: `import { Mesh } from "three/webgpu";
+import { groundGeometry } from "@/tslkit/landmarks/grounds";
+import { softMaterial } from "@/tslkit/lib/soft-material";
+
+scene.add(new Mesh(groundGeometry("mosaic"), softMaterial()));`,
+    credit: JEEP(),
   },
   {
     name: "lava",
