@@ -54,7 +54,8 @@ import { makeJeep } from "@registry/vehicles/jeep";
 import { folioMaterial, folioLight, sharedWind } from "@registry/lib/folio";
 import { paintText } from "@registry/lib/paint";
 import { makeBush, makeFlowers, makeTree, type TreeKind } from "@registry/nature/trees";
-import { makeGrass } from "@registry/nature/grass";
+import { GRASS_COLOR, makeGrass } from "@registry/nature/grass";
+import { GrassMask } from "@registry/nature/grass-mask";
 import { makePond } from "@registry/nature/water";
 import { Lightning } from "@registry/fx/lightning";
 import { Rain } from "@registry/fx/rain";
@@ -81,8 +82,8 @@ import { makeBalloon } from "@registry/props/balloon";
 import { makePowerLine } from "@registry/props/power-line";
 import { wonderGeometry, WONDER_KINDS, type WonderKind } from "@registry/landmarks/wonders";
 import { groundGeometry, GROUND_KINDS, type GroundKind } from "@registry/landmarks/grounds";
-import { Box3, PlaneGeometry, TorusKnotGeometry } from "three/webgpu";
-import { color } from "three/tsl";
+import { Box3, CircleGeometry, PlaneGeometry, TorusKnotGeometry } from "three/webgpu";
+import { color, float } from "three/tsl";
 
 export interface Preview {
   object: Object3D;
@@ -322,7 +323,36 @@ export const PREVIEWS: Record<string, PreviewDef> = {
       return windy(makeTree(v as TreeKind));
     },
   },
-  grass: { make: () => windy(makeGrass({ size: 8 })) },
+  grass: {
+    variants: ["field", "jeep"],
+    make: (v) => {
+      if (v !== "jeep") return windy(makeGrass({ size: 8 }));
+      const jeep = makeJeep();
+      const mask = new GrassMask(1).add(jeep.root);
+      // The floor in the colour of the blades' feet.
+      const soil = new Mesh(
+        new CircleGeometry(6.4, 48).rotateX(-Math.PI / 2),
+        folioMaterial({
+          colorNode: color(GRASS_COLOR),
+          shadowNode: float(1),
+          lightBounce: false,
+        }),
+      );
+      const object = new Group().add(makeGrass({ size: 14, mask }), soil, jeep.root);
+      return {
+        object,
+        view: { size: [7, 2, 7], from: [0.75, 0.45, 1] },
+        update: (t, dt) => {
+          sharedWind.update(dt);
+          const a = t * 0.5;
+          jeep.root.position.set(Math.cos(a) * 2.6, 0, Math.sin(a) * 2.6);
+          jeep.root.rotation.y = -a - Math.PI / 2;
+          jeep.roll(a * 6.5);
+          mask.update();
+        },
+      };
+    },
+  },
   water: { make: () => ({ object: makePond({ radius: 4 }).mesh }) },
   lightning: {
     make: () => {

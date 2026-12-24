@@ -460,15 +460,29 @@ onFrame((t, dt) => sharedWind.update(dt));`,
     title: "Grass field",
     category: "nature",
     description:
-      "Bruno Simon's grass: thousands of single-triangle blades that face the camera and bend in the wind, dark at the foot and lit at the tip, on a round patch.",
-    files: ["nature/grass.ts"],
-    exports: ["makeGrass", "GRASS_COLOR"],
+      "Bruno Simon's grass: thousands of single-triangle blades that face the camera and bend in the wind, dark at the foot and lit at the tip, on a round patch. A mask keeps it from coming up through a car or anything else that drives in it.",
+    files: ["nature/grass.ts", "nature/grass-mask.ts"],
+    exports: ["makeGrass", "GrassMask", "GRASS_COLOR"],
     requires: ["folio"],
-    usage: `import { makeGrass } from "@/tslkit/nature/grass";
+    usage: `import { BoxGeometry, Mesh, MeshStandardNodeMaterial } from "three/webgpu";
+import { makeGrass } from "@/tslkit/nature/grass";
+import { GrassMask } from "@/tslkit/nature/grass-mask";
 import { sharedWind } from "@/tslkit/lib/folio";
 
-scene.add(makeGrass({ size: 10 }));
-onFrame((t, dt) => sharedWind.update(dt));`,
+// Leave the mask out if nothing stands in the grass.
+const mask = new GrassMask();
+scene.add(makeGrass({ size: 10, mask }));
+
+const crate = new Mesh(new BoxGeometry(1.6, 1, 2.4).translate(0, 0.5, 0), new MeshStandardNodeMaterial({ color: "#c0392b" }));
+scene.add(crate);
+mask.add(crate);
+
+onFrame((t, dt) => {
+  sharedWind.update(dt);
+  crate.position.set(Math.cos(t * 0.6) * 2.4, 0, Math.sin(t * 0.6) * 2.4);
+  crate.rotation.y = -t * 0.6;
+  mask.update(); // after things have moved
+});`,
     credit: BRUNO("World/Grass.js"),
   },
   {

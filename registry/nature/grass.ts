@@ -29,6 +29,7 @@ import {
   vertexIndex,
 } from "three/tsl";
 import { folioMaterial, perlinTexture, sharedWind, type Wind } from "../lib/folio";
+import type { GrassMask } from "./grass-mask";
 
 export const GRASS_COLOR = "#b8b62e";
 
@@ -43,6 +44,8 @@ export interface GrassOptions {
   wind?: Wind;
   /** Keep grass off some ground (a pond, a road): return true for (x, z) to leave bare. */
   exclude?: (x: number, z: number) => boolean;
+  /** Things the grass must not come up through, such as a car. */
+  mask?: GrassMask;
 }
 
 const hash2 = (x: number, z: number, k: number) => {
@@ -95,10 +98,11 @@ export function makeGrass(opts: GrassOptions = {}): Mesh {
     const world = foot.add(origin);
     // Thin out to a round edge (ours: the square's corners would show).
     const edge = smoothstep(0.5, 0.38, foot.xz.length().div(size));
-    const height = float(bladeHeight)
+    const free = float(bladeHeight)
       .mul(attribute<"float">("heightRandomness", "float").mul(0.6).add(0.4))
       .mul(texture(perlin, world.xz.mul(0.0321)).r.add(0.5))
-      .mul(edge);
+      .mul(edge) as unknown as Node<"float">;
+    const height = (opts.mask ? opts.mask.limit(world as unknown as Node<"vec3">, free) : free).toVar();
     // His shape: tip (0, 1), left (1, 0), right (-1, 0).
     const shapeX = loop.mul(float(5).sub(loop.mul(3))).mul(0.5);
     const p = foot.add(vec3(shapeX.mul(bladeWidth).mul(edge), tipness.mul(height), 0)).toVar();
